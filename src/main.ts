@@ -511,7 +511,12 @@ function crossFade(from: Print, next: Print) {
   root.classList.toggle("to-mono", next === "mono");
   // To or from La La Land the ticket's layout changes, so it refocuses rather than fading.
   root.classList.toggle("refocus", from === "lalaland" || next === "lalaland");
-  const t = document.startViewTransition(() => setPrint(next, true));
+  // Scoped to the stack where the browser can: a transition of the whole document hides
+  // everything fixed to the screen while it runs, and with the page scrolled well into the
+  // pile Chrome did, the curtain included, leaving the tickets on a bare black stage.
+  const stack = $("stack") as HTMLElement & { startViewTransition?: Document["startViewTransition"] };
+  const update = () => setPrint(next, true);
+  const t = stack.startViewTransition ? stack.startViewTransition(update) : document.startViewTransition(update);
   fading = t;
   const cut = () => t.skipTransition();
   window.addEventListener("scroll", cut, { once: true, passive: true });

@@ -546,8 +546,10 @@ html:not(.technicolor) .ticket.tc { filter: sepia(0.3) saturate(0.82) contrast(0
 /* Changing print, the tickets in view cross-fade from a picture of the old print to the new
    one, which the browser does on the graphics card without repainting them. Only those
    tickets are pictured; the rest of the page (the curtain, the words) changes live. The
-   pictures sit above the black-and-white layer, so they carry its grade themselves. */
-:root { view-transition-name: none; }
+   fade is scoped to the stack (main.ts), so the pictures lie under the black-and-white
+   layer like the tickets themselves. Where only the whole page can fade, they sit above it
+   and carry its grade themselves (html.from-mono, html.to-mono). */
+:root, .stack { view-transition-name: none; }
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) { animation-duration: 1.1s; animation-timing-function: ease; }
@@ -558,11 +560,16 @@ html.to-mono::view-transition-new(*) { --grade: grayscale(1) sepia(0.08) contras
    words at once, doubled. Instead the print is pulled out of focus as it goes and into
    focus as the new one comes, like a projector refocusing: the soft old words never read
    as a second set (main.ts adds .refocus). */
-html.refocus::view-transition-image-pair(*) { isolation: isolate; }
+html.refocus::view-transition-image-pair(*),
+html.refocus .stack::view-transition-image-pair(*) { isolation: isolate; }
 html.refocus::view-transition-old(*),
-html.refocus::view-transition-new(*) { mix-blend-mode: plus-lighter; }
-html.refocus::view-transition-old(*) { animation: focus-out 0.6s linear both; }
-html.refocus::view-transition-new(*) { animation: focus-in 0.6s linear both; }
+html.refocus::view-transition-new(*),
+html.refocus .stack::view-transition-old(*),
+html.refocus .stack::view-transition-new(*) { mix-blend-mode: plus-lighter; }
+html.refocus::view-transition-old(*),
+html.refocus .stack::view-transition-old(*) { animation: focus-out 0.6s linear both; }
+html.refocus::view-transition-new(*),
+html.refocus .stack::view-transition-new(*) { animation: focus-in 0.6s linear both; }
 @keyframes focus-out {
   from { opacity: 1; filter: var(--grade, opacity(1)) blur(0); }
   to { opacity: 0; filter: var(--grade, opacity(1)) blur(5px); }
