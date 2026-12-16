@@ -121,13 +121,10 @@ const title = $("title");
 const tagline = $("tagline");
 const kicker = $("kicker");
 const cue = $("cue");
+const fly = document.querySelector<HTMLElement>(".fly")!;
 const canvas = $<HTMLCanvasElement>("curtain");
 const curtain = Curtain.create(canvas);
 if (!curtain) document.documentElement.classList.add("no-webgl");
-const valance = $<HTMLCanvasElement>("valance");
-const valanceCtx = curtain ? valance.getContext("2d", { alpha: false }) : null;
-/** How many of the curtain's pixels the valance's height takes (set in measure). */
-let valanceRows = 0;
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -160,11 +157,6 @@ function measure() {
   kickerH = kicker.offsetHeight;
   taglineH = tagline.offsetHeight;
   curtain?.resize();
-  valanceRows = Math.min(canvas.height, Math.round(valance.clientHeight * (canvas.height / canvas.clientHeight)));
-  if (valance.width !== canvas.width || valance.height !== valanceRows) {
-    valance.width = canvas.width;
-    valance.height = valanceRows;
-  }
   stageDirty = true;
   fits.clear();
   fitTitles();
@@ -330,6 +322,7 @@ function layout() {
     curtain.hush = [taglineY, taglineY + taglineH];
     stageDirty = true;
   }
+  fly.style.opacity = String(k);
   title.style.setProperty("--p", String(progress));
   document.documentElement.classList.toggle("scrolled", progress > 0.98);
 
@@ -387,8 +380,6 @@ function paintStage(now: number) {
   curtain.lala = lala.at(now);
   curtain.blue = blue.at(now);
   curtain.draw(now / 1000);
-  // Copied straight after it's drawn, while the picture is still there to copy.
-  if (valanceCtx && valanceRows) valanceCtx.drawImage(canvas, 0, 0, canvas.width, valanceRows, 0, 0, canvas.width, valanceRows);
 }
 
 const root = document.documentElement;

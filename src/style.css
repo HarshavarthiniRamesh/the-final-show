@@ -8,6 +8,8 @@
 
 :root {
   --label: #74201a;
+  --fly-a: rgba(12, 0, 1, 0.92);
+  --fly-b: rgba(12, 0, 1, 0.55);
   --cream: #fbe9cf;
   --cream-soft: rgba(251, 233, 207, 0.78);
   --night: #0c0001;
@@ -43,6 +45,8 @@
 html.technicolor {
   --night: #030c05;
   --label: #d8231e;
+  --fly-a: rgba(3, 10, 5, 0.92);
+  --fly-b: rgba(3, 10, 5, 0.55);
   /* On the green curtain the words turn a buttery dye-transfer yellow. */
   --words: #fbe6a6;
   --words-soft: rgba(251, 230, 166, 0.72);
@@ -63,6 +67,8 @@ html.technicolor {
    tube core, glowing pink, the glow spreading violet into the dusk around it. */
 html.lalaland {
   --night: #07061a;
+  --fly-a: rgba(7, 6, 26, 0.9);
+  --fly-b: rgba(7, 6, 26, 0.5);
   --words: #fde9ec;
   --words-soft: rgba(253, 233, 236, 0.74);
   --halo: rgba(255, 150, 210, 0.3);
@@ -145,22 +151,16 @@ a { color: inherit; }
   background-attachment: fixed;
 }
 
-/* A strip of the curtain itself, its top, laid over the page (main.ts copies it in each time
-   the curtain is drawn), solid under the logo and clear at its foot: words and tickets on
-   their way up and out fade into the cloth before they reach the logo. It ends above where
-   the tickets pin (main.ts, stickTickets: 120px down at the least, 124 on a phone), so the
-   pile itself is never veiled, only what's leaving it. */
-.valance {
+/* Darkens the top once the title becomes the logo, so tickets pass under it cleanly. */
+.fly {
   position: fixed;
   inset: 0 0 auto;
-  width: 100%;
-  height: 116px;
+  height: calc(var(--stick) + 10px);
+  background: linear-gradient(var(--fly-a), var(--fly-b) 60%, transparent);
   z-index: 2;
+  opacity: 0;
   pointer-events: none;
-  mask-image: linear-gradient(#000 55%, transparent);
 }
-@media (max-width: 640px) { .valance { height: 104px; } }
-.no-webgl .valance { display: none; }
 
 /* ── title ───────────────────────────────────────────────────────────── */
 
