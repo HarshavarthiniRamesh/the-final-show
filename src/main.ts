@@ -76,7 +76,7 @@ function ticket(f: Film, i: number) {
     <div class="tc-face">
       <p class="tc-rule"><span>${f.rewatch ? `<b class="tc-re">A rewatch of</b>` : "A screening of"}</span></p>
       <h2 class="tc-film" id="tc-film-${i}">${title} <span class="tc-yr">(${f.year})</span></h2>
-      <p class="tc-by">Directed by ${director}</p>
+      <p class="tc-by"><span>Directed by ${director}</span></p>
       <p class="tc-rate"><span class="sr">My rating: </span>${stars(f.rating)}</p>
       <div class="tc-foot">
         <p><time datetime="${f.watched}"><span>${DAYS[date.getDay()]}</span><span>${MONTH_NAMES[mo - 1]} ${d}</span></time></p>
@@ -221,15 +221,20 @@ async function wear() {
 }
 
 /** Every ticket is the same size, so a long title is set smaller until the face holds it. */
-/** Each print's fits, once found, for the width they were found at (measure clears it). */
-const fits = new Map<string, string[]>();
+/** Each print's fits, once found, for the width they were found at (measure clears it):
+ * the titles' sizes, and the widths their makers' plates are drawn in to. */
+const fits = new Map<string, { fit: string; plate: string }[]>();
 function fitTitles() {
   const tickets = [...document.querySelectorAll<HTMLElement>(".ticket")];
+  const plates = tickets.map((t) => t.querySelector<HTMLElement>(".tc-by > span")!);
   // La La Land sets the titles differently; the other prints alike.
   const key = root.classList.contains("lalaland") ? "lala" : "plain";
   const known = fits.get(key);
   if (known) {
-    tickets.forEach((t, i) => t.style.setProperty("--fit", known[i]));
+    tickets.forEach((t, i) => {
+      t.style.setProperty("--fit", known[i].fit);
+      plates[i].style.width = known[i].plate;
+    });
     return;
   }
   // All set, then all measured, a pass at a time (one at a time, each reading after a
@@ -239,6 +244,7 @@ function fitTitles() {
   // a layout of the whole page, and stalled a change of print for a fifth of a second.
   const faces = tickets.map((t) => ({ t, face: t.querySelector<HTMLElement>(".tc-face")!, film: t.querySelector<HTMLElement>(".tc-film")!, fit: 1 }));
   for (const f of faces) f.t.style.setProperty("--fit", "1");
+  for (const p of plates) p.style.width = "";
   let over = faces.filter((f) => f.face.scrollHeight > f.face.clientHeight + 1);
   for (const f of over) {
     const by = f.face.scrollHeight - f.face.clientHeight;
@@ -252,7 +258,16 @@ function fitTitles() {
       f.t.style.setProperty("--fit", f.fit.toFixed(2));
     }
   }
-  fits.set(key, faces.map((f) => f.fit.toFixed(2)));
+  // A maker's name that runs to two lines leaves its words as wide as the plate, and the
+  // plate's diamonds stranded out at its ends: drawn in to its longest line, they sit by it.
+  const widths = plates.map((p) => {
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const lines = [...range.getClientRects()];
+    return lines.length > 1 ? `${Math.ceil(Math.max(...lines.map((r) => r.width))) + 1}px` : "";
+  });
+  plates.forEach((p, i) => (p.style.width = widths[i]));
+  fits.set(key, faces.map((f, i) => ({ fit: f.fit.toFixed(2), plate: widths[i] })));
 }
 
 /** Each ticket pins in the middle of the screen, never up under the logo. */
@@ -525,6 +540,18 @@ function choose(next: Print) {
   localStorage.setItem("final-show-colour", next);
 }
 for (const b of printBtns) b.addEventListener("click", () => { choose(b.dataset.print as Print); openPrints(false); });
+
+// On a phone the whole stub is the way to the film's page, not only its small "Letterboxd":
+// tapped anywhere, it opens as the link would.
+const upright = window.matchMedia("(max-width: 640px)");
+$("stack").addEventListener("click", (e) => {
+  if (!upright.matches) return;
+  const target = e.target as Element;
+  const stub = target.closest(".tc-stub");
+  if (!stub || target.closest("a")) return;
+  const a = stub.querySelector<HTMLAnchorElement>("a.lb");
+  if (a) window.open(a.href, "_blank", "noopener");
+});
 // On a phone the prints fold into a menu under the one showing (style.css). It closes on a
 // choice, a tap anywhere else, or Escape.
 const printsToggle = $<HTMLButtonElement>("prints-toggle");
@@ -573,8 +600,12 @@ function frame(now: number) {
   const filmFrame = Math.floor((now / 1000) * 24);
   const striking = struck !== null && now - struck < STRIKE + 800;
   // While the page is scrolling the film frames wait: the flicker is too slight to miss for
-  // a moment, and a phone's graphics are better spent moving the tickets.
-  const nextFilmFrame = filmFrame !== lastFilmFrame && now - scrolledAt > 250;
+  // a moment, and a phone's graphics are better spent moving the tickets. Not a shooting
+  // star, though (La La Land's sky, curtain.ts: one every 11s, 0.85s crossing, and a
+  // moment more for the frame it's gone from): held, it hung in the sky for as long as a
+  // phone's scroll ran on, seconds at a time.
+  const starFlying = curtain !== null && curtain.lala > 0 && (now / 1000) % 11 < 1;
+  const nextFilmFrame = filmFrame !== lastFilmFrame && (now - scrolledAt > 250 || starFlying);
   if (stageDirty || striking || entrance.moving(now) || tech.moving(now) || lala.moving(now) || nextFilmFrame) {
     paintStage(now);
     lastFilmFrame = filmFrame;

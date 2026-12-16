@@ -986,7 +986,8 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   .tc-stub { margin: calc(0.9cqi * var(--k)) calc(1.5cqi * var(--k)) calc(2.8cqi * var(--k)); padding: calc(1cqi + var(--t)) 7cqi; }
 
   /* The face: the same lines, set larger. */
-  .tc-rule { grid-row: 1; width: 100%; gap: 2cqi; font-size: 3.6cqi; letter-spacing: 0.12em; }
+  /* The line over the title held in from the frame at either side, as on the wide ticket. */
+  .tc-rule { grid-row: 1; width: 88%; gap: 2cqi; font-size: 3.6cqi; letter-spacing: 0.12em; }
   /* The title as the wide ticket sets it, the year beside it: one measured size, only
      smaller for a long title (--len, its length), never a headline. */
   .tc-film {
@@ -1025,11 +1026,26 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
     rotate: 45deg;
   }
 
-  /* The stub: the date, then the admission, now across, between the film's name and the
-     way to its page, then the number. */
-  .tc-date, .tc-no { font-size: 3.7cqi; letter-spacing: 0.1em; }
-  .tc-date { padding: 4cqi 0 0; }
-  .tc-no { padding: 0 0 4cqi; }
+  /* The stub, the wide one's turned: the date up the left side and the number down the
+     right, sideways, and between them, now across, the film's name, the admission and the
+     way to its page. (Sideways type is sized in --cq: see the wide stub.) The whole stub
+     opens the film's page (main.ts). */
+  .tc-stub {
+    grid-template-rows: none;
+    grid-template-columns: auto 1fr auto;
+    padding: calc(1cqi + var(--t)) 0;
+    cursor: pointer;
+  }
+  .tc-date, .tc-no {
+    writing-mode: vertical-rl;
+    display: block;
+    text-align: center;
+    /* Clear of the frame at the outside and of the bursts in its corners. */
+    padding: 0 calc(5.4 * var(--cq)) 0 calc(3 * var(--cq));
+    font-size: calc(3 * var(--cq));
+    letter-spacing: 0.08em;
+  }
+  .tc-date { rotate: 180deg; }
   .tc-mid { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 0.8cqi; }
   .tc-mid > p { writing-mode: horizontal-tb; rotate: none; padding: 0; max-width: 100%; }
   .tc-mid > .tc-name { line-height: 1.4; }
@@ -1280,6 +1296,18 @@ html:not(.lit) .music, .music.unavailable { opacity: 0; pointer-events: none; }
   background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 235, 215, 0.16) 12%, transparent 17% 58%, rgba(255, 235, 215, 0.1) 62%, transparent 67%);
 }
 .music.playing .record { animation-play-state: running; }
+/* In black and white the corner is near black and the label's red goes to black with it, so
+   the record is lifted: lighter grooves, a pale label, its rim and sheen catching the light. */
+html.mono .record {
+  background:
+    radial-gradient(circle, #111 0 6%, #b9b2aa 7% 30%, #3a3a3a 31% 32%, transparent 33%),
+    repeating-radial-gradient(circle, #232323 0 1px, #353535 1.5px 2.5px),
+    #262626;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+html.mono .record::after {
+  background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.3) 12%, transparent 17% 58%, rgba(255, 255, 255, 0.2) 62%, transparent 67%);
+}
 @keyframes spin { to { rotate: 1turn; } }
 .disc:focus-visible { outline: 1px solid var(--cream); outline-offset: 4px; border-radius: 50%; }
 .sc { position: fixed; left: 0; bottom: 0; width: 300px; height: 166px; border: 0; visibility: hidden; pointer-events: none; }
