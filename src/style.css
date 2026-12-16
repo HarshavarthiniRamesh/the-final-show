@@ -605,6 +605,33 @@ html.lalaland .ticket.tc::before {
   opacity: 1;
   background: linear-gradient(var(--fold, 90deg), transparent calc(var(--crease, -10%) - 0.4cqi), rgba(70, 50, 90, 0.2) var(--crease, -10%), rgba(70, 50, 90, 0.05) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi));
 }
+/* The fold, over the printing as well as the card: shading alone (above) only darkened
+   the ink, so the type ran across the crease untouched. Bent, the ink on the crest cracks
+   and flakes off in a broken line down it, showing the card through; and the face turned
+   to the light is lifted a little, the ink on it faded with the card. Both are the card's
+   own colour, so on bare card the crack all but disappears and only shows across the
+   printing, as on a real ticket. */
+.ticket.tc {
+  /* Flecks long down the crease, short across it. */
+  --crack: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='600'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .06' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -14 7.6'/%3E%3C/filter%3E%3Crect width='40' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
+  --crack-size: 2cqi 30cqi;
+}
+.ticket.tc::after {
+  --c: var(--crease, -10%);
+  --w: calc(0.05cqi * var(--k, 1));
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--card, #efe3c8) 70%, #fffaf0);
+  mask:
+    linear-gradient(var(--fold, 90deg), transparent calc(var(--c) - 0.9cqi * var(--k, 1)), rgba(0, 0, 0, 0.28) calc(var(--c) - 0.12cqi * var(--k, 1)), transparent calc(var(--c) + 0.05cqi)),
+    linear-gradient(var(--fold, 90deg), transparent calc(var(--c) - 2 * var(--w)), rgba(0, 0, 0, 0.9) calc(var(--c) - var(--w)), rgba(0, 0, 0, 0.9) calc(var(--c) + var(--w)), transparent calc(var(--c) + 2 * var(--w))),
+    var(--crack) 0 0 / var(--crack-size);
+  /* The lit face, then the crack: its line where the noise lets it through. */
+  mask-composite: add, intersect;
+}
 /* The stub printed pink, its corners cut on the frame's centres (1.5cqi out from each
    corner of the panel, the frame being 1cqi in), the radius the frame's less that 1cqi:
    the pink's edge, both frames and the die cut's notch all concentric. */
@@ -935,6 +962,9 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
     /* Folded short side to short side, which on an upright ticket is across it. */
     --fold: 180deg;
     grid-template-columns: 1fr;
+    /* The crack's flecks turned to run along a crease that runs across. */
+    --crack: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='40'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06 .3' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -14 7.6'/%3E%3C/filter%3E%3Crect width='600' height='40' filter='url(%23f)'/%3E%3C/svg%3E");
+    --crack-size: 30cqi 2cqi;
     grid-template-rows: var(--cut) 1fr;
     background:
       radial-gradient(circle calc(0.14cqi * var(--k)) at 50% var(--cut), rgba(45, 28, 16, 0.5) 85%, transparent) 0 0 / calc(0.9cqi * var(--k)) 100% repeat-x,
