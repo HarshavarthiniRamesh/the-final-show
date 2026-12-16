@@ -123,9 +123,12 @@ a { color: inherit; }
 
 .curtain {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
   height: 100%;
+  /* As tall as the screen with a phone's toolbar away, whether or not it is: the toolbar
+     comes and goes as the page scrolls, and the curtain is drawn once for the size. */
+  height: 100lvh;
   z-index: 0;
   display: block;
 }
@@ -358,6 +361,11 @@ html:not(.lit) .cue i { opacity: 0; transition: none; }
 }
 .kicker { font: 400 clamp(16px, 1.4vw, 20px)/1.5 var(--face); }
 .tagline { font: 400 clamp(15px, 1.25vw, 18px)/1.5 var(--face); letter-spacing: 0.01em; }
+.tagline .narrow { display: none; }
+@media (max-width: 640px) {
+  .tagline .narrow { display: inline; }
+  .tagline .wide { display: none; }
+}
 
 /* ── hero and programme ──────────────────────────────────────────────── */
 
@@ -469,6 +477,11 @@ main { position: relative; z-index: 1; overflow-x: clip; }
    the card's own width (cqi), so it shrinks as one, nothing re-set. */
 @media (max-width: 640px) {
   .stack { gap: 5rem; }
+  /* The last ticket rests only a moment before the pile moves on, and The End's screen is
+     shorter by as much, so the pile is just gone when it centres: on a phone's short
+     tickets the long rest felt like dead scrolling. */
+  .stack { padding-bottom: 8vh; }
+  main .fin { min-height: 92vh; }
   /* The ink's grain is drawn in pixels, so the half-size ticket takes a half-size press
      (#ink-small, index.html). */
   .ticket .tc-face > *, .ticket .tc-stub > *, .ticket .tc-face::before, .ticket .tc-stub::before { filter: url(#ink-small); }
@@ -557,8 +570,8 @@ html.refocus::view-transition-new(*) { animation: focus-in 0.6s linear both; }
   z-index: 2;
   opacity: 0.75;
   background:
+    linear-gradient(90deg, transparent calc(var(--crease, -10%) - 0.4cqi), rgba(110, 75, 40, 0.35) var(--crease, -10%), rgba(110, 75, 40, 0.08) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi)),
     radial-gradient(ellipse 75% 140% at 42% -20%, #fff 30%, #d9bf9f 100%),
-    linear-gradient(var(--crease-dir, 90deg), transparent calc(var(--crease, -10%) - 0.4cqi), rgba(110, 75, 40, 0.35) var(--crease, -10%), rgba(110, 75, 40, 0.08) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi)),
     radial-gradient(ellipse 120% 100% at 50% 50%, transparent 50%, rgba(95, 55, 15, 0.42)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .33 0 0 0 0 .16 0 0 0 .7 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") var(--fox-x, 0) var(--fox-y, 0);
 }
@@ -567,17 +580,16 @@ html.refocus::view-transition-new(*) { animation: focus-in 0.6s linear both; }
    stub a block of the neon sign's pink, the ink the night's indigo and the second colour
    the sign's magenta. All flat: no light falling across the card, no shading toward the
    ends, only a fold where a ticket has one, and that across it, short side to short side:
-   no one folds a ticket along its length. (The other prints keep their own wear: see main.ts.) */
+   no one folds a ticket along its length. (The other prints keep their own wear.) */
 html.lalaland .ticket.tc {
   --card: #f4dfd6;
   --ink-tc: #261c52;
   --red-tc: #c0266a;
-  --crease-dir: 90deg;
   filter: none;
 }
 html.lalaland .ticket.tc::before {
   opacity: 1;
-  background: linear-gradient(var(--crease-dir), transparent calc(var(--crease, -10%) - 0.4cqi), rgba(70, 50, 90, 0.2) var(--crease, -10%), rgba(70, 50, 90, 0.05) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi));
+  background: linear-gradient(90deg, transparent calc(var(--crease, -10%) - 0.4cqi), rgba(70, 50, 90, 0.2) var(--crease, -10%), rgba(70, 50, 90, 0.05) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi));
 }
 /* The stub printed pink, its corners cut on the frame's centres (1.5cqi out from each
    corner of the panel, the frame being 1cqi in), the radius the frame's less that 1cqi:
@@ -616,12 +628,13 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
 
 /* On a phone the ticket is the desktop one shrunk to fit, and its smallest lines, set in
    the card's width, came out four or five pixels tall. Each now has a floor it can be read
-   at, with its letter spacing eased so it still fits where it was. */
+   at, a weight heavier so the thin strokes hold, with its letter spacing eased so it
+   still fits where it was. */
 @media (max-width: 640px) {
-  .tc-foot { font-size: max(calc(1.2cqi * var(--s)), 7.5px); letter-spacing: 0.05em; line-height: 1.5; padding-inline: 1cqi; }
-  .tc-rule, .tc-by { font-size: max(calc(1.4cqi * var(--s)), 7px); letter-spacing: 0.1em; }
-  .tc-date, .tc-no { font-size: max(calc(1.5cqi * var(--s)), 7px); letter-spacing: 0.05em; }
-  .tc-link { font-size: max(calc(1.33 * var(--cq) * var(--s)), 6.5px); letter-spacing: 0.1em; }
+  .tc-foot { font-size: max(calc(1.2cqi * var(--s)), 8px); font-weight: 600; letter-spacing: 0.04em; line-height: 1.45; padding-inline: 1cqi; }
+  .tc-rule, .tc-by { font-size: max(calc(1.4cqi * var(--s)), 7.5px); font-weight: 500; letter-spacing: 0.08em; }
+  .tc-date, .tc-no { font-size: max(calc(1.5cqi * var(--s)), 7.5px); font-weight: 600; letter-spacing: 0.05em; }
+  .tc-link { font-size: max(calc(1.33 * var(--cq) * var(--s)), 7px); font-weight: 500; letter-spacing: 0.1em; }
 }
 
 /* Everything printed on the card goes through the press (the #ink filter in index.html):
@@ -907,7 +920,7 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   padding: 0 0.3em;
   transition: color 1.1s ease, text-shadow 1.1s ease;
 }
-.credits { font: 400 clamp(16px, 1.4vw, 20px)/1.5 var(--face); color: var(--words); }
+.credits { font: 400 clamp(16px, 1.4vw, 20px)/1.5 var(--face); color: var(--words); text-wrap: balance; }
 .credits a {
   color: inherit;
   text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
@@ -1043,6 +1056,20 @@ html:not(.lit) .prints { opacity: 0; pointer-events: none; }
     color: var(--words);
     text-shadow: 0 0 0.6em var(--halo-far);
   }
+  /* The print showing, by its initials in a small ring. */
+  .prints-mark {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 1px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    padding-top: 1px;
+  }
   .prints-toggle svg { width: 10px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.25s ease; }
   .prints.open .prints-toggle svg { rotate: 180deg; }
   .prints-toggle:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; border-radius: 4px; }
@@ -1068,8 +1095,8 @@ html:not(.lit) .prints { opacity: 0; pointer-events: none; }
 
 /* ── music ──────────────────────────────────────────────────────────────── */
 
-/* A little record in the corner that spins while the music plays, with the credit
-   beside it. SoundCloud's player streams it from out of sight. */
+/* A little record in the corner that spins while the music plays (credited at the end).
+   SoundCloud's player streams it from out of sight. */
 .music {
   position: fixed;
   top: 44px;
@@ -1135,42 +1162,14 @@ html:not(.lit) .music, .music.unavailable { opacity: 0; pointer-events: none; }
 .music:not(.playing) .icon .wave { display: none; }
 .music:not(.playing) .icon .mute { display: inline; }
 .disc:focus-visible { outline: 1px solid var(--cream); outline-offset: 4px; border-radius: 50%; }
-.track {
-  margin: 0;
-  display: grid;
-  gap: 1px;
-  text-shadow: 0 0 0.6em var(--halo-far);
-}
-.track a { color: inherit; text-decoration: none; }
-.track > a { font: 400 16px/1.5 var(--face); letter-spacing: 0.01em; color: var(--words); }
-.track a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.track span { font: 400 14px/1.5 var(--face); letter-spacing: 0.01em; color: var(--words-soft); }
 .sc { position: fixed; left: 0; bottom: 0; width: 300px; height: 166px; border: 0; visibility: hidden; pointer-events: none; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-/* On a phone only the record stays in the corner. The credit shows under it for a few
-   seconds whenever the music starts (main.ts adds .announce), and in the end credits. */
+/* The corner holds only the record; the music is credited at the end, under the thanks. */
 @media (max-width: 640px) {
   .music { top: 18px; right: 16px; }
   .disc { width: 36px; height: 36px; }
-  .track {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    text-align: right;
-    white-space: nowrap;
-    opacity: 0;
-    translate: 0 -4px;
-    visibility: hidden;
-    transition: opacity 0.5s ease, translate 0.5s ease, visibility 0s linear 0.5s;
-  }
-  .music.announce .track { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
-  .track > a { font-size: 14px; }
-  .track span { font-size: 12.5px; }
 }
-.music-credit { display: none; }
-@media (max-width: 640px) {
-  .music-credit { display: block; margin-top: 0.4em; font-size: 14px; color: var(--words-soft); }
-}
+.music-credit { margin-top: 0.4em; font-size: clamp(14px, 1.1vw, 16px); color: var(--words-soft); }
 @media (prefers-reduced-motion: reduce) { .record { animation: none; } }
 
 /* ── the dark house ───────────────────────────────────────────────────────── */

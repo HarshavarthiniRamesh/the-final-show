@@ -29,7 +29,9 @@
         <span class="glint g1" aria-hidden="true"></span>
         <span class="glint g2" aria-hidden="true"></span>
               </h1>
-      <p class="tagline" id="tagline"><span>A compilation of all the films I watched this year.<br />Take your seat.</span></p>
+      <!-- Two lines everywhere: on a phone, too narrow for the first sentence on one line,
+           they break earlier (style.css). -->
+      <p class="tagline" id="tagline"><span>A compilation of all the films I watched<br class="narrow" /> this year.<br class="wide" /> Take your seat.</span></p>
       <!-- Below the description, a thread of light running down: the show is further down. -->
       <div class="cue" id="cue" aria-hidden="true"><i></i></div>
     </header>
@@ -43,21 +45,24 @@
       <section class="fin" aria-label="The end">
         <p class="the-end"><span>The End</span></p>
         <p class="credits">Thanks for watching. Let’s connect on <a href="https://x.com/harshajayram" target="_blank" rel="noopener">X</a> or <a href="https://letterboxd.com/harshajayram/" target="_blank" rel="noopener">Letterboxd</a>.</p>
-        <!-- On a phone the corner shows only the record, so the music is credited here too. -->
-        <p class="credits music-credit">Music: <a href="https://soundcloud.com/uzair-khalid-148152667/mia-and-sebastian-theme-piano" target="_blank" rel="noopener">Mia &amp; Sebastian’s Theme</a>, piano by <a href="https://soundcloud.com/uzair-khalid-148152667" target="_blank" rel="noopener">uzxir</a></p>
+        <!-- The corner holds only the record: the music is credited here, with the rest. -->
+        <p class="credits music-credit">Music: <a href="https://soundcloud.com/uzair-khalid-148152667/mia-and-sebastian-theme-piano" target="_blank" rel="noopener">Mia &amp; Sebastian’s Theme</a>, piano by <a href="https://soundcloud.com/uzair-khalid-148152667" target="_blank" rel="noopener">uzxir</a> via SoundCloud</p>
       </section>
     </main>
 
     <canvas id="print" class="print" aria-hidden="true"></canvas>
 
     <div class="prints" id="prints">
-      <!-- On a phone the prints fold into a menu under this button (style.css). -->
-      <button type="button" class="prints-toggle" id="prints-toggle" aria-expanded="false" aria-controls="print-list">
-        <span id="prints-now">Velvet</span>
+      <!-- On a phone the prints fold into a menu under this button (style.css). It says only
+           "Theme", the one showing marked by its initials in a ring before it: a print's
+           full name beside the logo ran into it. -->
+      <button type="button" class="prints-toggle" id="prints-toggle" aria-expanded="false" aria-controls="print-list" aria-label="Theme: Velvet">
+        <span class="prints-mark" id="prints-mark" aria-hidden="true">V</span>
+        <span>Theme</span>
         <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
       </button>
       <div class="print-list" id="print-list" role="radiogroup" aria-label="Print">
-      <button type="button" role="radio" data-print="velvet" aria-checked="true">Velvet</button>
+      <button type="button" role="radio" data-print="velvet" data-mark="V" aria-checked="true">Velvet</button>
       <!-- Technicolor is parked, not gone: its shader, grain, title and ticket styles are all
            still in place. To bring it back, restore this button (between Velvet and Black &
            white) and add "technicolor" back to PRINTS in src/main.ts, in the same place.
@@ -65,8 +70,8 @@
         <span class="dyes" aria-hidden="true"><i></i><i></i><i></i></span>Technicolor
       </button>
       -->
-      <button type="button" role="radio" data-print="mono" aria-checked="false">Black &amp; white</button>
-      <button type="button" role="radio" data-print="lalaland" aria-checked="false">La La Land</button>
+      <button type="button" role="radio" data-print="mono" data-mark="BW" aria-checked="false">Black &amp; white</button>
+      <button type="button" role="radio" data-print="lalaland" data-mark="LL" aria-checked="false">La La Land</button>
       </div>
     </div>    <div class="mono-print" aria-hidden="true"></div>
 
@@ -79,10 +84,6 @@
           <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" />
         </svg>
       </button>
-      <p class="track">
-        <a href="https://soundcloud.com/uzair-khalid-148152667/mia-and-sebastian-theme-piano" target="_blank" rel="noopener">Mia &amp; Sebastian’s Theme</a>
-        <span>piano by <a href="https://soundcloud.com/uzair-khalid-148152667" target="_blank" rel="noopener">uzxir</a> via SoundCloud</span>
-      </p>
       <!-- SoundCloud's own player does the streaming; it stays out of sight behind the control above. -->
       <iframe
         id="sc"
@@ -114,7 +115,8 @@
         <feComposite in="spread" in2="density" operator="in" />
       </filter>
       <!-- The same press for a phone's ticket, drawn at about half the size: its grain, bite
-           and bleed are halved with it, so the ink looks as it does on the full-size one. -->
+           and bleed are halved with it, so the ink looks as it does on the full-size one.
+           Its take is a little more even, so the small type, only a few pixels tall, holds. -->
       <filter id="ink-small" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency="1.875" numOctaves="2" seed="4" result="fibres" />
         <feDisplacementMap in="SourceGraphic" in2="fibres" scale="0.34" xChannelSelector="R" yChannelSelector="G" result="bitten" />
@@ -123,7 +125,7 @@
           <feFuncA type="linear" slope="1.6" intercept="-0.3" />
         </feComponentTransfer>
         <feTurbulence type="fractalNoise" baseFrequency="2.29" numOctaves="2" seed="9" result="tooth" />
-        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 0 0 0 0.16" result="density" />
+        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 0 0 0 0.32" result="density" />
         <feComposite in="spread" in2="density" operator="in" />
       </filter>
       <!-- Handling: the ticket's own edge, applied to each whole ticket (style.css, .slot).

@@ -44,5 +44,5 @@ Changing to or from La La Land, the tickets in view soften out of focus and back
 ## Type and music
 
 - Fonts: Parisienne for the title and The End, Josefin Sans for the words around it, and Lexend Exa for everything printed on the tickets.
-- Music: Mia & Sebastian's Theme, a piano cover by uzxir on SoundCloud, credited and linked in the corner as SoundCloud's terms ask. SoundCloud's player streams it from a hidden frame and the little record is the control. Turning it off is remembered.
+- Music: Mia & Sebastian's Theme, a piano cover by uzxir on SoundCloud, credited and linked in the end credits. SoundCloud's player streams it from a hidden frame and the little record is the control. Turning it off is remembered.
 - The paper texture is built from ambientCG's Paper006 scan (CC0); see `public/textures/SOURCE.txt`.

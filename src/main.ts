@@ -33,9 +33,9 @@ const TILTS = [-2.2, 1.6, -0.7, 2.5, -1.6, 0.9, -2.8, 1.9, -1.1, 2.2, -0.4, 1.3]
 const NUDGES = [-6, 8, -2, 5, -9, 3, 7, -4, 2, -7, 6, -3];
 /** How far each ticket's red pass landed off the black, in hundredths of the ticket's width. */
 const REG = ["0.12cqi -0.08cqi", "-0.1cqi 0.06cqi", "0.05cqi 0.12cqi", "-0.14cqi -0.04cqi", "0.09cqi 0.1cqi", "-0.06cqi -0.11cqi", "0.15cqi 0.02cqi"];
-/** Wear differs ticket to ticket: some were folded once, down or across, most weren't.
- *  (La La Land's tickets are only ever folded across, short side to short side: style.css.) */
-const CREASES = ["", "--crease:41%;--crease-dir:90deg", "", "--crease:54%;--crease-dir:0deg", "", "", "--crease:63%;--crease-dir:90deg", "", "--crease:47%;--crease-dir:0deg", ""];
+/** Wear differs ticket to ticket: some were folded once, short side to short side (no one
+ *  folds a ticket along its length), most weren't. */
+const CREASES = ["", "--crease:41%", "", "--crease:54%", "", "", "--crease:63%", "", "--crease:47%", ""];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -131,6 +131,15 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 // PROTOTYPE: the opening screen, three ways (entrance.ts).
 const entrance = new Entrance(document.documentElement, reduced, canvas);
 
+// The screen's size, as the page is laid out for it. Not read live: on a phone the browser's
+// toolbar slides away as the page scrolls and back as it turns, changing the height by a few
+// dozen pixels each time, and laying everything out again for that (every title refitted,
+// every ticket moved to the new middle, the curtain's canvas made anew) stuttered the
+// scroll and nudged the tickets. Only a real change of size (turning the phone, a resized
+// window) lays the page out again; the toolbar's coming and going is let be.
+let viewW = window.innerWidth;
+let viewH = window.innerHeight;
+
 // Measured once per resize, so the scroll handler only writes styles and never waits on layout.
 let natH = 0;
 let kickerH = 0;
@@ -199,8 +208,8 @@ function fitTitles() {
 
 /** Each ticket pins in the middle of the screen, never up under the logo. */
 function stickTickets() {
-  const vh = window.innerHeight;
-  const clear = window.innerWidth < 640 ? 124 : 120;
+  const vh = viewH;
+  const clear = viewW < 640 ? 124 : 120;
   // Nothing about a ticket's painting changes as the page scrolls: when it did (tickets
   // deep in the pile were left unpainted), the ones uncovered on the way back up showed up
   // blank for a frame or two before the browser caught up.
@@ -212,14 +221,14 @@ function stickTickets() {
 let progress = 0;
 
 function layout() {
-  const vh = window.innerHeight;
-  const vw = window.innerWidth;
+  const vh = viewH;
+  const vw = viewW;
   progress = clamp(window.scrollY / (vh * 0.6), 0, 1);
   const k = ease(progress);
   // Scrolled up, the title becomes a small logo centred on the same line as the print
   // picker and the music credit (top: 44px, 46px tall, so centred at 67px). On phones that
   // line is at the very top: the print menu left, the logo between, the record right.
-  // (On a phone a little smaller, so the longest print's name, Black & white, clears it.)
+  // (On a phone a little smaller, so the theme button, "Theme" and its ring, clears it.)
   const logoH = vw < 640 ? 38 : 72;
   const logoMid = vw < 640 ? 36 : 67;
   const s = lerp(1, logoH / natH, k);
@@ -276,8 +285,8 @@ function lightAt(ms: number) {
 
 function paintStage(now: number) {
   if (!curtain) return;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = viewW;
+  const vh = viewH;
   const light = Math.max(lightAt(now), entrance.house(now));
   curtain.spot1 = { x: vw / 2, y: vh * 0.46, r: Math.min(Math.max(vw * 0.38, 190), vh * 0.46), intensity: light };
   curtain.dim = lerp(0.2, 1, light);
@@ -348,7 +357,10 @@ function setPrint(next: Print, animate: boolean) {
     const checked = b.dataset.print === next;
     b.setAttribute("aria-checked", String(checked));
     b.tabIndex = checked ? 0 : -1;
-    if (checked) $("prints-now").textContent = b.textContent!.trim();
+    if (checked) {
+      $("prints-mark").textContent = b.dataset.mark ?? "";
+      $("prints-toggle").setAttribute("aria-label", `Theme: ${b.textContent!.trim()}`);
+    }
   }
   if (animate && !reduced.matches) {
     root.classList.remove("reel");
@@ -371,7 +383,7 @@ const stock = (p: Print) => (p === "lalaland" ? "deco" : p === "technicolor" ? "
  */
 let fading: ViewTransition | null = null;
 function crossFade(from: Print, next: Print) {
-  const vh = window.innerHeight;
+  const vh = viewH;
   const slots = [...document.querySelectorAll<HTMLElement>(".slot")];
   const inView = slots.filter((slot) => {
     const r = slot.getBoundingClientRect();
@@ -450,10 +462,14 @@ for (const t of ["pointerdown", "keydown"]) window.addEventListener(t, enter, { 
  */
 let stageDirty = true;
 let lastFilmFrame = -1;
+let scrolledAt = -Infinity;
 function frame(now: number) {
   const filmFrame = Math.floor((now / 1000) * 24);
   const striking = struck !== null && now - struck < STRIKE + 800;
-  if (stageDirty || striking || entrance.moving(now) || tech.moving(now) || lala.moving(now) || filmFrame !== lastFilmFrame) {
+  // While the page is scrolling the film frames wait: the flicker is too slight to miss for
+  // a moment, and a phone's graphics are better spent moving the tickets.
+  const nextFilmFrame = filmFrame !== lastFilmFrame && now - scrolledAt > 250;
+  if (stageDirty || striking || entrance.moving(now) || tech.moving(now) || lala.moving(now) || nextFilmFrame) {
     paintStage(now);
     lastFilmFrame = filmFrame;
     stageDirty = false;
@@ -462,8 +478,16 @@ function frame(now: number) {
   if (!reduced.matches) requestAnimationFrame(frame);
 }
 
-window.addEventListener("scroll", layout, { passive: true });
-window.addEventListener("resize", () => { measure(); film.resize(); });
+window.addEventListener("scroll", () => { scrolledAt = performance.now(); layout(); }, { passive: true });
+window.addEventListener("resize", () => {
+  // A phone's toolbar changes the height by well under this; a turned phone, a keyboard or
+  // a resized window by more (see viewW).
+  if (window.innerWidth === viewW && Math.abs(window.innerHeight - viewH) < 160) return;
+  viewW = window.innerWidth;
+  viewH = window.innerHeight;
+  measure();
+  film.resize();
+});
 reduced.addEventListener("change", () => requestAnimationFrame(frame));
 document.fonts.ready.then(measure);
 measure();
@@ -496,15 +520,7 @@ let ready = false;
 let on = localStorage.getItem("final-show-sound") !== "off";
 let fade = 0;
 
-let announced = 0;
 function show(playing: boolean) {
-  // Whenever the music starts, its credit shows for a few seconds (on a phone, where the
-  // corner otherwise holds just the record).
-  if (playing && !music.classList.contains("playing")) {
-    music.classList.add("announce");
-    clearTimeout(announced);
-    announced = window.setTimeout(() => music.classList.remove("announce"), 5000);
-  }
   music.classList.toggle("playing", playing);
   soundBtn.setAttribute("aria-pressed", String(playing));
   soundBtn.setAttribute("aria-label", playing ? "Turn the music off" : "Turn the music on");

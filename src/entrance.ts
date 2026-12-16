@@ -74,7 +74,9 @@ export class Entrance {
     c.foot = 0;
     const t = now / 1000;
     const still = this.reduced.matches;
-    if (this.kind === "torch" && this.struck === null) {
+    // In La La Land the curtains are already open on the backdrop, which shows dimly in the
+    // dark: there's nothing for a torch to find, so the usher doesn't use one.
+    if (this.kind === "torch" && this.struck === null && !this.root.classList.contains("lalaland")) {
       const vw = innerWidth;
       const vh = innerHeight;
       const dt = Math.min(0.1, (now - (this.last || now)) / 1000);
