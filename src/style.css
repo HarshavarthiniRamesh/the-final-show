@@ -966,18 +966,14 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
 
   /* The face: the same lines, set larger. */
   .tc-rule { grid-row: 1; width: 100%; gap: 2cqi; font-size: 3.6cqi; letter-spacing: 0.12em; }
-  /* The title as large as it will go, as a poster sets it: no word wider than the card
-     (the ticket's --word, its longest, set by main.ts), and no more than four lines or so
-     (--chars, its length). A short title fills the card; a long one is set smaller to fit,
-     and main.ts shrinks it further (--fit) if the face still overflows. The year goes on a
-     line of its own under it, smaller, so it never holds the title down. */
+  /* The title as the wide ticket sets it, the year beside it: one measured size, only
+     smaller for a long title (--len, its length), never a headline. */
   .tc-film {
-    max-width: 100%;
+    max-width: 92%;
     padding: 0;
-    font-size: calc(min(21cqi, 92cqi / var(--word), 300cqi / var(--chars)) * var(--fit, 1));
-    line-height: 1.04;
+    font-size: calc(clamp(6cqi, 170cqi / (var(--len) + 7), 8.4cqi) * var(--fit, 1));
+    line-height: 1.12;
   }
-  .tc-yr { display: block; margin-top: 1.6cqi; font-size: calc(4.6cqi * var(--fit, 1)); letter-spacing: 0.2em; }
   .tc-by { font-size: 3.2cqi; letter-spacing: 0.05em; }
   .tc-by { margin-top: 0; padding: 1.4cqi 3.4cqi 1.2cqi; gap: 1.6cqi; text-wrap: balance; clip-path: polygon(0 50%, 2.6cqi 0, calc(100% - 2.6cqi) 0, 100% 50%, calc(100% - 2.6cqi) 100%, 2.6cqi 100%); }
   .tc-by::before, .tc-by::after { width: 0.9cqi; }
@@ -1017,7 +1013,7 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   .tc-mid > p { writing-mode: horizontal-tb; rotate: none; padding: 0; max-width: 100%; }
   .tc-mid > .tc-name { line-height: 1.4; }
   .tc-name { font-size: 3.1cqi; }
-  .tc-admit { font-size: 9cqi; line-height: 1.1; }
+  .tc-admit { font-size: 7cqi; line-height: 1.1; }
   .tc-mid > .tc-admit { display: block; }
   .tc-admit span { display: inline; }
   .tc-link { font-size: 3.3cqi; }
