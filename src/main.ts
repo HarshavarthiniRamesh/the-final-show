@@ -144,6 +144,10 @@ let viewH = window.innerHeight;
 
 // Measured once per resize, so the scroll handler only writes styles and never waits on layout.
 let natH = 0;
+/** What the title, description and nudge were last set for: past the opening they stay put,
+ * and setting them again on every scroll (the --p most of all) had the browser restyle and
+ * re-layer the whole page each frame, the bulk of its work while the tickets went by. */
+let introAt = "";
 let kickerH = 0;
 let taglineH = 0;function measure() {
   title.style.transform = "none";
@@ -162,6 +166,7 @@ let taglineH = 0;function measure() {
   endMid = (end.top + credit.bottom) / 2 + window.scrollY;
   endFrom = document.querySelector<HTMLElement>(".fin")!.getBoundingClientRect().top + window.scrollY - viewH;
   pageH = document.documentElement.scrollHeight;
+  introAt = "";
   layout();
   clearTimeout(wearSoon);
   wearSoon = window.setTimeout(wear, 250);
@@ -224,17 +229,66 @@ function stickTickets() {
   // Nothing about a ticket's painting changes as the page scrolls: when it did (tickets
   // deep in the pile were left unpainted), the ones uncovered on the way back up showed up
   // blank for a frame or two before the browser caught up.
-  for (const slot of document.querySelectorAll<HTMLElement>(".slot")) {
+  const slots = [...document.querySelectorAll<HTMLElement>(".slot")];
+  for (const slot of slots) slot.classList.remove("buried");
+  for (const slot of slots) {
     slot.style.top = `${Math.max(clear, (vh - slot.offsetHeight) / 2)}px`;
+    slot.style.setProperty("--slot-h", `${slot.offsetHeight}px`);
   }
+  // Where the page is scrolled when each ticket lands on the pile: its place in the stack,
+  // less where it pins (all the same size, a row gap apart).
+  const stack = $("stack");
+  const first = stack.getBoundingClientRect().top + window.scrollY;
+  const step = (slots[0]?.offsetHeight ?? 0) + parseFloat(getComputedStyle(stack).rowGap);
+  landsAt = slots.map((slot, i) => first + i * step - parseFloat(slot.style.top));
+  buried = -1;
+  bury();
+}
+
+/**
+ * Tickets deep in the pile aren't drawn. Every ticket on the pile sits in the same place,
+ * and each is drawn as a whole picture of its own, so twenty tickets in meant twenty full
+ * pictures laid one on another every frame: on a phone, more than its graphics could hold,
+ * and the scroll stuttered as it dropped and redrew them. Only the top few can be seen;
+ * one is put back while it's still five deep, so it's drawn long before it's uncovered.
+ */
+const KEEP = 5;
+let landsAt: number[] = [];
+let buried = -1;
+let burying = 0;
+function bury() {
+  const y = window.scrollY;
+  let landed = 0;
+  while (landed < landsAt.length && landsAt[landed] <= y) landed++;
+  const hide = Math.max(0, landed - KEEP);
+  // Taking a ticket off costs the browser a frame, so it waits for the scrolling to rest;
+  // putting one back (scrolling up) can't wait, and doesn't need to: it's five deep.
+  clearTimeout(burying);
+  if (hide === buried) return;
+  const apply = () => {
+    buried = hide;
+    document.querySelectorAll<HTMLElement>(".slot").forEach((slot, i) => slot.classList.toggle("buried", i < hide));
+  };
+  if (hide < buried || buried < 0) apply();
+  else burying = window.setTimeout(apply, 300);
 }
 
 let progress = 0;
 
 function layout() {
+  bury();
+  // Bringing on The End, the spot is moving onto it (spotY).
+  if (window.scrollY > endFrom) stageDirty = true;
+  document.documentElement.classList.toggle("at-end", window.scrollY > endFrom);
   const vh = viewH;
   const vw = viewW;
   progress = clamp(window.scrollY / (vh * 0.6), 0, 1);
+  const at = `${progress} ${vw} ${vh} ${natH}`;
+  if (at === introAt) {
+    if (reduced.matches) paintStage(performance.now());
+    return;
+  }
+  introAt = at;
   const k = ease(progress);
   // Scrolled up, the title becomes a small logo centred on the same line as the print
   // picker and the music credit (top: 44px, 46px tall, so centred at 67px). On phones that
@@ -267,8 +321,6 @@ function layout() {
     curtain.hush = [taglineY, taglineY + taglineH];
     stageDirty = true;
   }
-  // Bringing on The End, the spot is moving onto it (spotY).
-  if (window.scrollY > endFrom) stageDirty = true;
   fly.style.opacity = String(k);  title.style.setProperty("--p", String(progress));
   document.documentElement.classList.toggle("scrolled", progress > 0.98);
 

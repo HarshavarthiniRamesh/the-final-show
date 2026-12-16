@@ -438,7 +438,10 @@ export class Curtain {
   }
 
   resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Soft cloth and grain need no more than this; on a phone, whose screen has two or three
+    // pixels to every one here, it's drawn at one to one and scaled up, less than half the
+    // work for every frame of it, and no softer to the eye.
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1 : 1.5);
     const w = Math.round(this.canvas.clientWidth * dpr);
     const h = Math.round(this.canvas.clientHeight * dpr);
     this.scale = dpr;

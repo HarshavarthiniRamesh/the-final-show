@@ -283,17 +283,19 @@ html:not(.lit) .glint { visibility: hidden; }
   filter: drop-shadow(0 0 4px var(--halo));
   transition: opacity 1.4s ease 1.8s;
 }
+/* The arrowhead, one stroke the thread's weight, its point on the thread's end (the
+   drawing's point is a pixel up from its foot, and the foot a pixel under the thread), so
+   the two are one line. It brightens as the bead arrives, but never moves off the thread. */
 .cue i::before {
   content: "";
   position: absolute;
   left: 50%;
   bottom: -1px;
-  width: 10px;
-  height: 10px;
-  border: solid var(--words);
-  border-width: 0 1.5px 1.5px 0;
-  translate: -50% 0;
-  rotate: 45deg;
+  width: 16px;
+  height: 9px;
+  margin-left: -8px;
+  background: var(--words);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath d='M.75.75 8 8l7.25-7.25' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   animation: cue-tip 2.6s ease-in-out infinite;
 }
 /* The bead of light, running down to the arrowhead and lighting it as it arrives. */
@@ -317,8 +319,8 @@ html:not(.lit) .glint { visibility: hidden; }
   72%, 100% { translate: 0 calc(var(--cue-h, 64px) - 22px); opacity: 0; }
 }
 @keyframes cue-tip {
-  0%, 55%, 100% { opacity: 0.6; translate: -50% 0; }
-  70% { opacity: 1; translate: -50% 3px; }
+  0%, 55%, 100% { opacity: 0.7; }
+  70% { opacity: 1; }
 }
 html:not(.lit) .cue i { opacity: 0; transition: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -395,6 +397,16 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 .programme > span { opacity: 0; translate: 0 12px; transition: opacity 1s ease, translate 1.2s ease; }
 .programme.shown > span { opacity: 1; translate: 0 0; }
 
+/* Every endless flicker runs only while what it's on can be seen: the words' grain and
+   lamp step a mask and a filter, which the compositor can't take over, so faded out or
+   off the screen they still had the page repainted and re-layered a dozen times a second,
+   all the way down the pile. (main.ts sets .scrolled past the opening, .at-end as the
+   closing comes on.) */
+html.scrolled .kicker > span, html.scrolled .tagline > span, .programme:not(.shown) > span,
+html:not(.at-end) .credits, html.scrolled .glint,
+html.scrolled .cue i, html.scrolled .cue i::before, html.scrolled .cue i::after,
+html.entered .enter span { animation-play-state: paused; }
+
 /* ── the pile of tickets ─────────────────────────────────────────────── */
 
 .stack {
@@ -432,6 +444,9 @@ main { position: relative; z-index: 1; overflow-x: clip; }
    the eye, but no filter is left on the slot: with one, Chrome didn't paint a ticket until
    it was already on screen, so tickets coming up from below arrived a few frames late. */
 .stack.baked .slot { filter: none; }
+/* Deep in the pile, under five others: not drawn at all (main.ts, bury), its contents
+   skipped outright (hidden, they still kept their layers), its height held (--slot-h). */
+.slot.buried { content-visibility: hidden; contain-intrinsic-block-size: var(--slot-h); }
 .stack.baked .slot::before {
   content: "";
   position: absolute;
