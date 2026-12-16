@@ -211,13 +211,17 @@ async function wear() {
 
 /** Every ticket is the same size, so a long title is set smaller until the face holds it. */
 function fitTitles() {
-  for (const t of document.querySelectorAll<HTMLElement>(".ticket")) {
-    const face = t.querySelector<HTMLElement>(".tc-face")!;
-    let fit = 1;
-    t.style.setProperty("--fit", "1");
-    while (face.scrollHeight > face.clientHeight + 1 && fit > 0.5) {
-      fit -= 0.05;
-      t.style.setProperty("--fit", fit.toFixed(2));
+  // All set, then all measured, a pass at a time: measured one ticket at a time, each
+  // reading after a writing made the browser lay the whole page out again, thirty times
+  // over, which stalled a change of print for a tenth of a second on a phone.
+  const faces = [...document.querySelectorAll<HTMLElement>(".ticket")].map((t) => ({ t, face: t.querySelector<HTMLElement>(".tc-face")!, fit: 1 }));
+  for (const f of faces) f.t.style.setProperty("--fit", "1");
+  let over = faces;
+  while (over.length) {
+    over = over.filter((f) => f.face.scrollHeight > f.face.clientHeight + 1 && f.fit > 0.5);
+    for (const f of over) {
+      f.fit -= 0.05;
+      f.t.style.setProperty("--fit", f.fit.toFixed(2));
     }
   }
 }
@@ -229,54 +233,16 @@ function stickTickets() {
   // Nothing about a ticket's painting changes as the page scrolls: when it did (tickets
   // deep in the pile were left unpainted), the ones uncovered on the way back up showed up
   // blank for a frame or two before the browser caught up.
-  const slots = [...document.querySelectorAll<HTMLElement>(".slot")];
-  for (const slot of slots) slot.classList.remove("buried");
-  for (const slot of slots) {
+  // (Nor is any of the pile ever left undrawn: tilted and nudged, tickets far down it still
+  // show at its edges, and taking them away flickered them off the pile.)
+  for (const slot of document.querySelectorAll<HTMLElement>(".slot")) {
     slot.style.top = `${Math.max(clear, (vh - slot.offsetHeight) / 2)}px`;
-    slot.style.setProperty("--slot-h", `${slot.offsetHeight}px`);
   }
-  // Where the page is scrolled when each ticket lands on the pile: its place in the stack,
-  // less where it pins (all the same size, a row gap apart).
-  const stack = $("stack");
-  const first = stack.getBoundingClientRect().top + window.scrollY;
-  const step = (slots[0]?.offsetHeight ?? 0) + parseFloat(getComputedStyle(stack).rowGap);
-  landsAt = slots.map((slot, i) => first + i * step - parseFloat(slot.style.top));
-  buried = -1;
-  bury();
-}
-
-/**
- * Tickets deep in the pile aren't drawn. Every ticket on the pile sits in the same place,
- * and each is drawn as a whole picture of its own, so twenty tickets in meant twenty full
- * pictures laid one on another every frame: on a phone, more than its graphics could hold,
- * and the scroll stuttered as it dropped and redrew them. Only the top few can be seen;
- * one is put back while it's still five deep, so it's drawn long before it's uncovered.
- */
-const KEEP = 5;
-let landsAt: number[] = [];
-let buried = -1;
-let burying = 0;
-function bury() {
-  const y = window.scrollY;
-  let landed = 0;
-  while (landed < landsAt.length && landsAt[landed] <= y) landed++;
-  const hide = Math.max(0, landed - KEEP);
-  // Taking a ticket off costs the browser a frame, so it waits for the scrolling to rest;
-  // putting one back (scrolling up) can't wait, and doesn't need to: it's five deep.
-  clearTimeout(burying);
-  if (hide === buried) return;
-  const apply = () => {
-    buried = hide;
-    document.querySelectorAll<HTMLElement>(".slot").forEach((slot, i) => slot.classList.toggle("buried", i < hide));
-  };
-  if (hide < buried || buried < 0) apply();
-  else burying = window.setTimeout(apply, 300);
 }
 
 let progress = 0;
 
 function layout() {
-  bury();
   // Bringing on The End, the spot is moving onto it (spotY).
   if (window.scrollY > endFrom) stageDirty = true;
   document.documentElement.classList.toggle("at-end", window.scrollY > endFrom);
@@ -376,6 +342,7 @@ function paintStage(now: number) {
   entrance.light(curtain, now);
   curtain.tech = tech.at(now);
   curtain.lala = lala.at(now);
+  curtain.blue = blue.at(now);
   curtain.draw(now / 1000);
 }
 
@@ -407,28 +374,41 @@ class Blend {
   private from = 0;
   private to = 0;
   private t0 = -1e9;
+  /** Set, but not yet drawn: it starts from the first frame drawn after the change, not the
+   * moment of the click. Laying the page out in the new print takes a moment on a phone,
+   * and counted from the click the curtain lurched forward by that much as it began. */
+  private waiting = false;
   constructor(private ms: number) {}
   get on() { return this.to === 1; }
   /** Still on its way from one print to the other. */
-  moving(now: number) { return !reduced.matches && now - this.t0 < this.ms; }
+  moving(now: number) { return !reduced.matches && (this.waiting || now - this.t0 < this.ms); }
   at(now: number) {
     if (reduced.matches) return this.to;
+    if (this.waiting) { this.waiting = false; this.t0 = now; }
     return lerp(this.from, this.to, ease(clamp((now - this.t0) / this.ms, 0, 1)));
   }
   set(on: boolean, now: number, animate: boolean) {
     this.from = animate ? this.at(now) : on ? 1 : 0;
     this.to = on ? 1 : 0;
     this.t0 = now;
+    this.waiting = animate && this.from !== this.to;
   }
 }
 const tech = new Blend(1100);
 const lala = new Blend(2600);
+const blue = new Blend(2600);
 
 function setPrint(next: Print, animate: boolean) {
   const now = performance.now();
   const on = next === "technicolor";
-  tech.set(on, now, animate);
+  // Into or out of black and white, the grey wash fading (style.css, .mono-print) is the
+  // change of colour, so under it the curtain takes its new colour at once: blended slowly
+  // from the velvet, it showed red for a moment between the grey and La La Land's evening.
+  // The panels still draw back (or close) in their own time.
+  const washed = print === "mono" || next === "mono";
+  tech.set(on, now, animate && !washed);
   lala.set(next === "lalaland", now, animate);
+  blue.set(next === "lalaland", now, animate && !washed);
   print = next;
   root.classList.toggle("technicolor", on);
   root.classList.toggle("mono", next === "mono");

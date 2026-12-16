@@ -438,9 +438,6 @@ html.entered .enter span { animation-play-state: paused; }
    the eye, but no filter is left on the slot: with one, Chrome didn't paint a ticket until
    it was already on screen, so tickets coming up from below arrived a few frames late. */
 .stack.baked .slot { filter: none; }
-/* Deep in the pile, under five others: not drawn at all (main.ts, bury), its contents
-   skipped outright (hidden, they still kept their layers), its height held (--slot-h). */
-.slot.buried { content-visibility: hidden; contain-intrinsic-block-size: var(--slot-h); }
 .stack.baked .slot::before {
   content: "";
   position: absolute;

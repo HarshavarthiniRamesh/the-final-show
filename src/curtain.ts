@@ -23,6 +23,7 @@ uniform vec4 uSpot2;
 uniform float uDim;
 uniform float uTech; // 0 = red velvet, 1 = Technicolor
 uniform float uLala; // 0 = closed, 1 = open on the magic-hour backdrop
+uniform float uBlue; // the curtain's colour: 0 = red velvet, 1 = La La Land's midnight blue
 uniform vec2 uHush; // px from the top: where the description's lines start and end
 uniform float uFoot; // the footlights turned up, over their usual faint glow: 0 = as usual
 uniform float uFootN; // how many footlights stand along the stage edge
@@ -254,8 +255,8 @@ void main() {
     vec3 velvet = mix(vec3(0.44, 0.045, 0.055), vec3(0.04, 0.27, 0.09), uTech);
     vec3 sheen = mix(vec3(0.9, 0.28, 0.25), vec3(0.55, 0.8, 0.2), uTech);
     // La La Land: midnight-blue velvet with a lavender sheen.
-    velvet = mix(velvet, vec3(0.07, 0.06, 0.3), open);
-    sheen = mix(sheen, vec3(0.55, 0.5, 1.0), open);
+    velvet = mix(velvet, vec3(0.07, 0.06, 0.3), uBlue);
+    sheen = mix(sheen, vec3(0.55, 0.5, 1.0), uBlue);
     vec3 light = vec3(0.05) + Lc * warm + foot * footCol;
     // Opened, the folds nearest the stage catch the sky's violet light.
     light += vec3(0.55, 0.45, 0.85) * 0.55 * open * exp(-edge / (90.0 * px));
@@ -281,7 +282,7 @@ void main() {
     col += mix(vec3(0.2, 0.02, 0.03), vec3(0.02, 0.14, 0.05), uTech) * (1.0 - fy) * spill * 0.5 * (0.3 + uSpot1.w * 0.7);
     // With the curtains open, the varnish catches the sky instead: violet, rose at the lip.
     vec3 glow = mix(vec3(0.16, 0.08, 0.24), vec3(0.4, 0.18, 0.3), exp(-fy * 4.0));
-    col = mix(col, col * vec3(0.5, 0.55, 1.1) + glow * (1.0 - fy) * spill * 0.7, open);
+    col = mix(col, col * vec3(0.5, 0.55, 1.1) + glow * (1.0 - fy) * spill * 0.7, max(open, uBlue));
     // Footlights turned up warm the boards just in front of them.
     col += footCol * uFoot * 0.12 * exp(-fy * 7.0) * (1.0 - open);
     col *= smoothstep(0.0, 10.0 * px, p.y - hemY) * 0.7 + 0.3;
@@ -358,6 +359,9 @@ export class Curtain {
   dim = 1;
   tech = 0;
   lala = 0;
+  /** The curtain's colour, apart from its opening: out of black and white it's set at once,
+   * under the grey, while the panels still draw back (main.ts). */
+  blue = 0;
   /** The description's top and bottom, in CSS px: La La Land lays a band of mist there. */
   hush: [number, number] = [0, 0];
   /** The footlights turned up (0 = their usual faint glow), and how many stand in the row. */
@@ -390,7 +394,7 @@ export class Curtain {
     const loc = gl.getAttribLocation(prog, "aPos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    for (const k of ["uRes", "uTime", "uSpot1", "uSpot2", "uDim", "uTech", "uLala", "uHush", "uFoot", "uFootN"]) this.u[k] = gl.getUniformLocation(prog, k);
+    for (const k of ["uRes", "uTime", "uSpot1", "uSpot2", "uDim", "uTech", "uLala", "uBlue", "uHush", "uFoot", "uFootN"]) this.u[k] = gl.getUniformLocation(prog, k);
     this.upload(0, this.paintSign());
     gl.uniform1i(gl.getUniformLocation(prog, "uSign"), 0);
   }
@@ -463,6 +467,7 @@ export class Curtain {
     gl.uniform1f(u.uDim, this.dim);
     gl.uniform1f(u.uTech, this.tech);
     gl.uniform1f(u.uLala, this.lala);
+    gl.uniform1f(u.uBlue, this.blue);
     gl.uniform2f(u.uHush, this.hush[0] * s, this.hush[1] * s);
     gl.uniform1f(u.uFoot, this.foot);
     gl.uniform1f(u.uFootN, this.footN);

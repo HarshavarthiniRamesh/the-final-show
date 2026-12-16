@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The ticket's die cut, as on the site: its corners rounded in, two bites where the
+       stub tears off, in the velvet print's red. -->
+  <mask id="cut">
+    <rect width="32" height="32" fill="#fff" />
+    <circle cx="1" cy="7" r="3.6" />
+    <circle cx="31" cy="7" r="3.6" />
+    <circle cx="1" cy="25" r="3.6" />
+    <circle cx="31" cy="25" r="3.6" />
+    <circle cx="22.5" cy="7" r="2.6" />
+    <circle cx="22.5" cy="25" r="2.6" />
+  </mask>
+  <rect x="1" y="7" width="30" height="18" fill="#c8323a" mask="url(#cut)" />
+</svg>
