@@ -496,10 +496,14 @@ let fading: ViewTransition | null = null;
 function crossFade(from: Print, next: Print) {
   const vh = viewH;
   const slots = [...document.querySelectorAll<HTMLElement>(".slot")];
+  // Only the tickets that can be seen: those on their way past and the top few of the pile.
+  // The rest of the pile is in view too, pinned under them, but each ticket pictured is
+  // another full picture for the browser to take, and with the whole pile it stalled the
+  // page several times over; showing only at its edges, the pile underneath changes live.
   const inView = slots.filter((slot) => {
     const r = slot.getBoundingClientRect();
     return r.bottom > 0 && r.top < vh;
-  });
+  }).slice(-6);
   // Naming a ticket for the fade repaints it, so names stay on after the fade and only
   // change for the tickets that have come into or gone out of view since the last one.
   slots.forEach((slot, i) => {
@@ -511,12 +515,7 @@ function crossFade(from: Print, next: Print) {
   root.classList.toggle("to-mono", next === "mono");
   // To or from La La Land the ticket's layout changes, so it refocuses rather than fading.
   root.classList.toggle("refocus", from === "lalaland" || next === "lalaland");
-  // Scoped to the stack where the browser can: a transition of the whole document hides
-  // everything fixed to the screen while it runs, and with the page scrolled well into the
-  // pile Chrome did, the curtain included, leaving the tickets on a bare black stage.
-  const stack = $("stack") as HTMLElement & { startViewTransition?: Document["startViewTransition"] };
-  const update = () => setPrint(next, true);
-  const t = stack.startViewTransition ? stack.startViewTransition(update) : document.startViewTransition(update);
+  const t = document.startViewTransition(() => setPrint(next, true));
   fading = t;
   const cut = () => t.skipTransition();
   window.addEventListener("scroll", cut, { once: true, passive: true });
