@@ -61,7 +61,9 @@ function ticket(f: Film, i: number) {
   const date = new Date(y, mo - 1, d);
   const num = String(i + 1).padStart(3, "0");
   const link = f.letterboxd || `https://letterboxd.com/search/films/${encodeURIComponent(f.title)}/`;
-  const genres = f.genres.slice(0, 2).map(esc).join("<br />") || "—";
+  // Each pair of particulars is two spans: stacked on the wide ticket, run together on one
+  // line on a phone's upright one (style.css).
+  const genres = f.genres.slice(0, 2).map((g) => `<span>${esc(g)}</span>`).join("") || "—";
   const lang = esc(f.language || "");
   const director = esc(f.director || "—");
   const title = esc(f.title);
@@ -77,9 +79,9 @@ function ticket(f: Film, i: number) {
       <p class="tc-by">Directed by ${director}</p>
       <p class="tc-rate"><span class="sr">My rating: </span>${stars(f.rating)}</p>
       <div class="tc-foot">
-        <p><time datetime="${f.watched}">${DAYS[date.getDay()]}<br />${MONTH_NAMES[mo - 1]} ${d}</time></p>
+        <p><time datetime="${f.watched}"><span>${DAYS[date.getDay()]}</span><span>${MONTH_NAMES[mo - 1]} ${d}</span></time></p>
         <p>${genres}</p>
-        <p>${[lang, runtime(f.runtime)].filter(Boolean).join("<br />")}</p>
+        <p>${[lang, runtime(f.runtime)].filter(Boolean).map((s) => `<span>${s}</span>`).join("")}</p>
       </div>
       <i class="tc-orn" aria-hidden="true"></i>
     </div>
@@ -87,7 +89,7 @@ function ticket(f: Film, i: number) {
       <p class="tc-date" aria-hidden="true">${pad(d)}.${pad(mo)}.${y}</p>
       <div class="tc-mid">
         <p class="tc-name" aria-hidden="true">${title} (${f.year})</p>
-        <p class="tc-admit" aria-hidden="true">Admit<br />One</p>
+        <p class="tc-admit" aria-hidden="true"><span>Admit</span> <span>One</span></p>
         <p class="tc-link">${lb}</p>
       </div>
       <p class="tc-no" aria-hidden="true">No. <b>${num}</b></p>
@@ -153,9 +155,11 @@ let taglineH = 0;function measure() {
   stageDirty = true;
   fitTitles();
   stickTickets();
-  // Where The End's words sit on the page, and where the page starts to bring them on (see spotY).
+  // Where the closing words sit on the page, The End down to the music's credit, and where the
+  // page starts to bring them on (see spotY). The spot takes them in as one block.
   const end = document.querySelector<HTMLElement>(".the-end")!.getBoundingClientRect();
-  endMid = end.top + window.scrollY + end.height / 2;
+  const credit = document.querySelector<HTMLElement>(".music-credit")!.getBoundingClientRect();
+  endMid = (end.top + credit.bottom) / 2 + window.scrollY;
   endFrom = document.querySelector<HTMLElement>(".fin")!.getBoundingClientRect().top + window.scrollY - viewH;
   pageH = document.documentElement.scrollHeight;
   layout();

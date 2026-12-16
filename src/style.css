@@ -473,8 +473,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
   mix-blend-mode: multiply;
 }
 
-/* On a phone the ticket is the same ticket, only smaller: everything on it is measured in
-   the card's own width (cqi), so it shrinks as one, nothing re-set. */
+/* On a phone the ticket stands upright (see "The upright ticket", below the stub). */
 @media (max-width: 640px) {
   .stack { gap: 5rem; }
   /* The last ticket rests only a moment before the pile moves on, and The End's screen is
@@ -570,7 +569,7 @@ html.refocus::view-transition-new(*) { animation: focus-in 0.6s linear both; }
   z-index: 2;
   opacity: 0.75;
   background:
-    linear-gradient(90deg, transparent calc(var(--crease, -10%) - 0.4cqi), rgba(110, 75, 40, 0.35) var(--crease, -10%), rgba(110, 75, 40, 0.08) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi)),
+    linear-gradient(var(--fold, 90deg), transparent calc(var(--crease, -10%) - 0.4cqi), rgba(110, 75, 40, 0.35) var(--crease, -10%), rgba(110, 75, 40, 0.08) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi)),
     radial-gradient(ellipse 75% 140% at 42% -20%, #fff 30%, #d9bf9f 100%),
     radial-gradient(ellipse 120% 100% at 50% 50%, transparent 50%, rgba(95, 55, 15, 0.42)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .33 0 0 0 0 .16 0 0 0 .7 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") var(--fox-x, 0) var(--fox-y, 0);
@@ -589,7 +588,7 @@ html.lalaland .ticket.tc {
 }
 html.lalaland .ticket.tc::before {
   opacity: 1;
-  background: linear-gradient(90deg, transparent calc(var(--crease, -10%) - 0.4cqi), rgba(70, 50, 90, 0.2) var(--crease, -10%), rgba(70, 50, 90, 0.05) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi));
+  background: linear-gradient(var(--fold, 90deg), transparent calc(var(--crease, -10%) - 0.4cqi), rgba(70, 50, 90, 0.2) var(--crease, -10%), rgba(70, 50, 90, 0.05) calc(var(--crease, -10%) + 0.25cqi), transparent calc(var(--crease, -10%) + 0.8cqi));
 }
 /* The stub printed pink, its corners cut on the frame's centres (1.5cqi out from each
    corner of the panel, the frame being 1cqi in), the radius the frame's less that 1cqi:
@@ -625,17 +624,6 @@ html.lalaland .ticket .tc-orn {
   inset: calc(1cqi + var(--g));
 }
 html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
-
-/* On a phone the ticket is the desktop one shrunk to fit, and its smallest lines, set in
-   the card's width, came out four or five pixels tall. Each now has a floor it can be read
-   at, a weight heavier so the thin strokes hold, with its letter spacing eased so it
-   still fits where it was. */
-@media (max-width: 640px) {
-  .tc-foot { font-size: max(calc(1.2cqi * var(--s)), 8px); font-weight: 600; letter-spacing: 0.04em; line-height: 1.45; padding-inline: 1cqi; }
-  .tc-rule, .tc-by { font-size: max(calc(1.4cqi * var(--s)), 7.5px); font-weight: 500; letter-spacing: 0.08em; }
-  .tc-date, .tc-no { font-size: max(calc(1.5cqi * var(--s)), 7.5px); font-weight: 600; letter-spacing: 0.05em; }
-  .tc-link { font-size: max(calc(1.33 * var(--cq) * var(--s)), 7px); font-weight: 500; letter-spacing: 0.1em; }
-}
 
 /* Everything printed on the card goes through the press (the #ink filter in index.html):
    bitten edges, ink bled into the fibres, the squeeze to each stroke's rim, an uneven
@@ -814,6 +802,7 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   letter-spacing: 0.12em;
 }
 .tc-foot > p { position: relative; }
+.tc-foot span, .tc-admit span { display: block; }
 .tc-foot > p + p::before {
   content: "";
   position: absolute;
@@ -895,11 +884,97 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   line-height: 1.05;
   letter-spacing: 0.08em;
   color: var(--red-tc);
+  /* Its two words as two lines, as the sideways type stacks them. */
+  flex-direction: column;
 }
 .tc-link { font-size: calc(1.33 * var(--cq) * var(--s)); letter-spacing: 0.16em; }
 .tc-link .lb { color: inherit; text-decoration: none; }
 .tc-link .lb:hover { color: var(--red-tc); text-decoration: underline; text-underline-offset: 0.3em; }
 .tc-link .lb:focus-visible { outline: 1px solid; outline-offset: 2px; }
+
+/* ── the upright ticket ──────────────────────────────────────────────── */
+
+/* On a phone the wide ticket, shrunk to the screen's width, set its type four or five
+   pixels tall. So there it stands upright, as many real tickets are printed: the face
+   above, the stub below a perforation running across, the scalloped ends at top and foot
+   and the bites at the sides. Everything else is as it is on the wide one, the frames,
+   bursts, plate, beads and press, only laid out for the height, and its type set about
+   twice the size: still measured in the card's width (cqi), now a narrower card. */
+@media (max-width: 640px) {
+  .stack { width: min(80vw, 330px, calc((100svh - 150px) / 1.5)); }
+  .ticket { aspect-ratio: 1 / 1.5; }
+  .ticket.tc {
+    --cut: 70%;
+    --cx: 0px;
+    --cy: 1.3cqi;
+    /* Folded short side to short side, which on an upright ticket is across it. */
+    --fold: 180deg;
+    grid-template-columns: 1fr;
+    grid-template-rows: var(--cut) 1fr;
+    background:
+      radial-gradient(circle 0.14cqi at 50% var(--cut), rgba(45, 28, 16, 0.5) 85%, transparent) 0 0 / 0.9cqi 100% repeat-x,
+      var(--paper);
+    mask:
+      radial-gradient(circle var(--notch) at var(--cx) var(--cy), #0000 98%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--cx)) var(--cy), #0000 98%, #000),
+      radial-gradient(circle var(--notch) at var(--cx) calc(100% - var(--cy)), #0000 98%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--cx)) calc(100% - var(--cy)), #0000 98%, #000),
+      radial-gradient(circle 1.8cqi at 0 var(--cut), #0000 98%, #000),
+      radial-gradient(circle 1.8cqi at 100% var(--cut), #0000 98%, #000),
+      radial-gradient(circle 0.77cqi at 50% 0, #0000 96%, #000) 0 0 / 2.44cqi 100% repeat-x,
+      radial-gradient(circle 0.77cqi at 50% 100%, #0000 96%, #000) 0 0 / 2.44cqi 100% repeat-x;
+    mask-composite: intersect;
+  }
+  .tc-face { margin: 2.8cqi 1.5cqi 0.9cqi; padding: 6cqi 4cqi calc(1cqi + var(--t)); --s: 2.3; }
+  .tc-stub { margin: 0.9cqi 1.5cqi 2.8cqi; padding: calc(1cqi + var(--t)) 4cqi; }
+
+  /* The face: the same lines, set larger. */
+  .tc-rule { font-size: 3.2cqi; letter-spacing: 0.12em; }
+  .tc-by { font-size: 3cqi; letter-spacing: 0.08em; text-wrap: balance; }
+  .tc-rule { width: 92%; gap: 2cqi; }
+  .tc-by { margin-top: 2.4cqi; padding: 1.3cqi 4.4cqi 1.1cqi; gap: 2cqi; clip-path: polygon(0 50%, 2.6cqi 0, calc(100% - 2.6cqi) 0, 100% 50%, calc(100% - 2.6cqi) 100%, 2.6cqi 100%); }
+  .tc-by::before, .tc-by::after { width: 0.9cqi; }
+  .tc-rate { margin-top: 2.4cqi; }
+  .tc-rate .stars { font-size: 5cqi; }
+  .tc-rate .unrated { font-size: 2.8cqi; }
+  /* The particulars, one to a line under the beads, each pair run together with the
+     ticket's small diamond between. */
+  .tc-foot {
+    grid-template-columns: 1fr;
+    gap: 1.4cqi;
+    padding: 3.6cqi 2cqi 3cqi;
+    font-size: 3.4cqi;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+  }
+  .tc-foot::before { height: 1cqi; background-size: 1.9cqi 100%; background-image: radial-gradient(circle 0.34cqi, currentColor 85%, #0000); }
+  .tc-foot > p + p::before { display: none; }
+  .tc-foot span { display: inline; }
+  .tc-foot span + span::before {
+    content: "";
+    display: inline-block;
+    width: 0.8cqi;
+    aspect-ratio: 1;
+    margin: 0 1.8cqi;
+    vertical-align: 0.3em;
+    background: currentColor;
+    rotate: 45deg;
+  }
+
+  /* The stub: the date, then the admission, now across, between the film's name and the
+     way to its page, then the number. */
+  .tc-date, .tc-no { font-size: 3.4cqi; letter-spacing: 0.1em; }
+  .tc-date { padding: 3cqi 0 0; }
+  .tc-no { padding: 0 0 3cqi; }
+  .tc-mid { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 0.8cqi; }
+  .tc-mid > p { writing-mode: horizontal-tb; rotate: none; padding: 0; max-width: 100%; }
+  .tc-mid > .tc-name { line-height: 1.4; }
+  .tc-name { font-size: 3.1cqi; }
+  .tc-admit { font-size: 7cqi; line-height: 1.1; }
+  .tc-mid > .tc-admit { display: block; }
+  .tc-admit span { display: inline; }
+  .tc-link { font-size: 3cqi; }
+}
 
 /* ── the end ─────────────────────────────────────────────────────────── */
 
