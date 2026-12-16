@@ -151,6 +151,19 @@ a { color: inherit; }
   background-attachment: fixed;
 }
 
+/* A strip of the curtain itself, its top, laid over the page (main.ts copies it in each time
+   the curtain is drawn), clear at its foot: words and tickets scrolling up toward the logo
+   fade into the cloth, rather than sliding on under it. */
+.valance {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(var(--stick) + 10px);
+  z-index: 2;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 50%, transparent);
+}
+.no-webgl .valance { display: none; }
 /* Darkens the top once the title becomes the logo, so tickets pass under it cleanly. */
 .fly {
   position: fixed;
@@ -277,7 +290,7 @@ html:not(.lit) .glint { visibility: hidden; }
 .cue i {
   position: absolute;
   inset: 0 0 6px;
-  filter: drop-shadow(0 0 4px var(--halo));
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--halo) 60%, transparent));
   transition: opacity 1.4s ease 1.8s;
 }
 /* The thread and its arrowhead are one shape, so one colour: two half-clear strokes laid
@@ -303,19 +316,21 @@ html:not(.lit) .glint { visibility: hidden; }
   position: absolute;
   left: 50%;
   top: 0;
-  width: 3px;
-  height: 18px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: linear-gradient(transparent, #fff);
-  box-shadow: 0 8px 10px var(--halo), 0 4px 4px color-mix(in srgb, var(--words) 60%, transparent);
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  border-radius: 1px;
+  /* A bead of light, not a flare: it brightens the thread a little as it passes, and is gone
+     before it reaches the point. */
+  background: linear-gradient(transparent, color-mix(in srgb, #fff 80%, transparent));
+  box-shadow: 0 6px 6px color-mix(in srgb, var(--halo) 45%, transparent);
   animation: cue 2.6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
 @keyframes cue {
   0% { translate: 0 -10px; opacity: 0; }
-  15% { opacity: 1; }
-  62% { opacity: 1; }
-  72%, 100% { translate: 0 calc(var(--cue-h, 64px) - 22px); opacity: 0; }
+  15% { opacity: 0.85; }
+  55% { opacity: 0.85; }
+  68%, 100% { translate: 0 calc(var(--cue-h, 64px) - 26px); opacity: 0; }
 }
 html:not(.lit) .cue i { opacity: 0; transition: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -1219,7 +1234,8 @@ html:not(.lit) .prints { opacity: 0; pointer-events: none; }
 
 /* ── music ──────────────────────────────────────────────────────────────── */
 
-/* A little record in the corner that spins while the music plays (credited at the end).
+/* A little record in the corner that spins while the music plays and stops where it is when
+   it's paused: the record is the whole control, no speaker badge on it (credited at the end).
    SoundCloud's player streams it from out of sight. */
 .music {
   position: fixed;
@@ -1265,26 +1281,6 @@ html:not(.lit) .music, .music.unavailable { opacity: 0; pointer-events: none; }
 }
 .music.playing .record { animation-play-state: running; }
 @keyframes spin { to { rotate: 1turn; } }
-.icon {
-  position: absolute;
-  right: -6px;
-  bottom: -4px;
-  width: 20px;
-  height: 20px;
-  padding: 3px;
-  border-radius: 50%;
-  background: #1a0a0a;
-  box-shadow: 0 0 0 1px rgba(255, 240, 220, 0.25);
-  fill: none;
-  stroke: var(--cream);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.icon path:first-child { fill: var(--cream); stroke: none; }
-.icon .mute { display: none; }
-.music:not(.playing) .icon .wave { display: none; }
-.music:not(.playing) .icon .mute { display: inline; }
 .disc:focus-visible { outline: 1px solid var(--cream); outline-offset: 4px; border-radius: 50%; }
 .sc { position: fixed; left: 0; bottom: 0; width: 300px; height: 166px; border: 0; visibility: hidden; pointer-events: none; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }

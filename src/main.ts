@@ -125,6 +125,10 @@ const fly = document.querySelector<HTMLElement>(".fly")!;
 const canvas = $<HTMLCanvasElement>("curtain");
 const curtain = Curtain.create(canvas);
 if (!curtain) document.documentElement.classList.add("no-webgl");
+const valance = $<HTMLCanvasElement>("valance");
+const valanceCtx = curtain ? valance.getContext("2d", { alpha: false }) : null;
+/** How many of the curtain's pixels the valance's height takes (set in measure). */
+let valanceRows = 0;
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -149,13 +153,19 @@ let natH = 0;
  * re-layer the whole page each frame, the bulk of its work while the tickets went by. */
 let introAt = "";
 let kickerH = 0;
-let taglineH = 0;function measure() {
+let taglineH = 0;
+function measure() {
   title.style.transform = "none";
   const r = title.getBoundingClientRect();
   natH = r.height;
   kickerH = kicker.offsetHeight;
   taglineH = tagline.offsetHeight;
   curtain?.resize();
+  valanceRows = Math.min(canvas.height, Math.round(valance.clientHeight * (canvas.height / canvas.clientHeight)));
+  if (valance.width !== canvas.width || valance.height !== valanceRows) {
+    valance.width = canvas.width;
+    valance.height = valanceRows;
+  }
   stageDirty = true;
   fitTitles();
   stickTickets();
@@ -344,6 +354,8 @@ function paintStage(now: number) {
   curtain.lala = lala.at(now);
   curtain.blue = blue.at(now);
   curtain.draw(now / 1000);
+  // Copied straight after it's drawn, while the picture is still there to copy.
+  if (valanceCtx && valanceRows) valanceCtx.drawImage(canvas, 0, 0, canvas.width, valanceRows, 0, 0, canvas.width, valanceRows);
 }
 
 const root = document.documentElement;
@@ -398,17 +410,30 @@ const tech = new Blend(1100);
 const lala = new Blend(2600);
 const blue = new Blend(2600);
 
+let washing = 0;
 function setPrint(next: Print, animate: boolean) {
   const now = performance.now();
   const on = next === "technicolor";
-  // Into or out of black and white, the grey wash fading (style.css, .mono-print) is the
-  // change of colour, so under it the curtain takes its new colour at once: blended slowly
-  // from the velvet, it showed red for a moment between the grey and La La Land's evening.
-  // The panels still draw back (or close) in their own time.
-  const washed = print === "mono" || next === "mono";
-  tech.set(on, now, animate && !washed);
+  // Black and white is a grey wash over the stage (style.css, .mono-print, 1.1s to come on
+  // or go), so the curtain's colour changes only where the wash hides it. Out of it, the
+  // colour is set at once, for the wash to lift off; into it, the colour holds until the
+  // wash is on, then blends under the grey. (Blended in the open, the curtain went through
+  // red between the grey and La La Land's blue, either way.) The panels still draw back,
+  // or close, in their own time.
+  clearTimeout(washing);
   lala.set(next === "lalaland", now, animate);
-  blue.set(next === "lalaland", now, animate && !washed);
+  if (animate && next === "mono") {
+    washing = window.setTimeout(() => {
+      if (print !== "mono") return;
+      const t = performance.now();
+      tech.set(false, t, true);
+      blue.set(false, t, true);
+    }, 1150);
+  } else {
+    const instant = print === "mono";
+    tech.set(on, now, animate && !instant);
+    blue.set(next === "lalaland", now, animate && !instant);
+  }
   print = next;
   root.classList.toggle("technicolor", on);
   root.classList.toggle("mono", next === "mono");
