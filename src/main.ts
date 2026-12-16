@@ -68,7 +68,11 @@ function ticket(f: Film, i: number) {
   const director = esc(f.director || "—");
   const title = esc(f.title);
   const pad = (n: number) => String(n).padStart(2, "0");
-  const style = `--card:${CARDS[(mo - 1) % 12]};--tilt:${TILTS[i % TILTS.length]}deg;--nudge:${NUDGES[i % NUDGES.length]}px;--len:${Math.max(f.title.length, 9)};--fox-x:${(i * 173) % 700}px;--fox-y:${(i * 311) % 700}px;--reg:${REG[i % REG.length]};${CREASES[i % CREASES.length]}`;
+  // For the upright ticket's title (style.css), which sets the year on a line of its own:
+  // the title's longest word, which must fit across the card, and its length, which sets
+  // how many lines it takes.
+  const word = Math.max(...f.title.split(/\s+/).map((w) => w.length));
+  const style = `--card:${CARDS[(mo - 1) % 12]};--tilt:${TILTS[i % TILTS.length]}deg;--nudge:${NUDGES[i % NUDGES.length]}px;--len:${Math.max(f.title.length, 9)};--word:${word};--chars:${f.title.length};--fox-x:${(i * 173) % 700}px;--fox-y:${(i * 311) % 700}px;--reg:${REG[i % REG.length]};${CREASES[i % CREASES.length]}`;
   const lb = `<a class="lb" href="${esc(link)}" target="_blank" rel="noopener">Letterboxd<span class="sr"> page for ${title}</span></a>`;
   return `
 <li class="slot" style="${style}">
