@@ -275,28 +275,29 @@ html:not(.lit) .glint { visibility: hidden; }
   translate: -50% 0;
   pointer-events: none;
 }
-/* The thread, fading in from nothing at the top, and the arrowhead it runs down into. */
+/* The thread and the bead that runs down it. */
 .cue i {
   position: absolute;
   inset: 0 0 6px;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--words) 55%, transparent) 45%, color-mix(in srgb, var(--words) 70%, transparent)) 50% 0 / 1.5px 100% no-repeat;
   filter: drop-shadow(0 0 4px var(--halo));
   transition: opacity 1.4s ease 1.8s;
 }
-/* The arrowhead, one stroke the thread's weight, its point on the thread's end (the
-   drawing's point is a pixel up from its foot, and the foot a pixel under the thread), so
-   the two are one line. It brightens as the bead arrives, but never moves off the thread. */
+/* The thread and its arrowhead are one shape, so one colour: two half-clear strokes laid
+   over each other doubled up into a bright knot at the point. Its two parts are masks, the
+   thread down the middle and the head's point on the thread's end, which together only
+   let the colour through once; the colour fades in from nothing at the top. */
 .cue i::before {
   content: "";
   position: absolute;
-  left: 50%;
+  top: 0;
   bottom: -1px;
+  left: 50%;
   width: 16px;
-  height: 9px;
   margin-left: -8px;
-  background: var(--words);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath d='M.75.75 8 8l7.25-7.25' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  animation: cue-tip 2.6s ease-in-out infinite;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--words) 55%, transparent) 45%, color-mix(in srgb, var(--words) 78%, transparent) calc(100% - 9px));
+  mask:
+    linear-gradient(#000, #000) 50% 0 / 1.5px calc(100% - 1px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath d='M.75.75 8 8l7.25-7.25' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 100% / 16px 9px no-repeat;
 }
 /* The bead of light, running down to the arrowhead and lighting it as it arrives. */
 .cue i::after {
@@ -318,14 +319,9 @@ html:not(.lit) .glint { visibility: hidden; }
   62% { opacity: 1; }
   72%, 100% { translate: 0 calc(var(--cue-h, 64px) - 22px); opacity: 0; }
 }
-@keyframes cue-tip {
-  0%, 55%, 100% { opacity: 0.7; }
-  70% { opacity: 1; }
-}
 html:not(.lit) .cue i { opacity: 0; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .cue i::after { animation: none; opacity: 0; }
-  .cue i::before { animation: none; opacity: 0.9; }
 }
 
 /* The words thrown on the curtain: no dark shadow pasted behind them, but the glow of the
@@ -404,7 +400,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
    closing comes on.) */
 html.scrolled .kicker > span, html.scrolled .tagline > span, .programme:not(.shown) > span,
 html:not(.at-end) .credits, html.scrolled .glint,
-html.scrolled .cue i, html.scrolled .cue i::before, html.scrolled .cue i::after,
+html.scrolled .cue i, html.scrolled .cue i::after,
 html.entered .enter span { animation-play-state: paused; }
 
 /* ── the pile of tickets ─────────────────────────────────────────────── */
