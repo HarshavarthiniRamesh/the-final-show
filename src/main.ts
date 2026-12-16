@@ -384,7 +384,6 @@ function setPrint(next: Print, animate: boolean) {
     b.setAttribute("aria-checked", String(checked));
     b.tabIndex = checked ? 0 : -1;
     if (checked) {
-      $("prints-mark").dataset.swatch = next;
       $("prints-toggle").setAttribute("aria-label", `Theme: ${b.textContent!.trim()}`);
     }
   }
