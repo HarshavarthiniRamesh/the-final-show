@@ -1,6 +1,6 @@
 # The Final Show
 
-Every film I watched this year, as a pile of old cinema tickets in front of a velvet curtain.
+Every film I watched this year, as a pile of old cinema tickets in front of a stage curtain.
 
 ```sh
 npm install && npm run dev
@@ -23,11 +23,26 @@ Each film looks like this:
   "genres": ["Drama", "Romance"], "language": "English", "rating": 4.5, "runtime": 106, "letterboxd": "https://boxd.it/…" }
 ```
 
-## Details
+## The show
 
-- The stage is a WebGL shader (`src/curtain.ts`): two velvet panels with irregular folds, hems on the boards, and one followspot fixed on centre stage. The page opens dark and the spot strikes on before the title fades up. It falls back to a CSS gradient if WebGL isn't available.
-- Tickets are aged ivory card printed in oxblood, with a faint paper tint per month. The stub shows the date, the film's language and its number in the year's order.
-- The pile works like [concerts.lynnandtonic.com](https://concerts.lynnandtonic.com/): every ticket is `position: sticky` at the same height, each tilted a little differently.
-- Fonts: Mrs Saint Delafield (title, The End, ticket house name) and Gambetta from Fontshare (everything else).
-- Music: Mia & Sebastian's Theme, a piano cover by uzxir on SoundCloud, credited and linked in the corner as SoundCloud's terms ask. SoundCloud's player streams it from a hidden frame and the little record is the control (`src/main.ts`). The page opens dark; the visitor's click (or tap, or key press) strikes the spotlight and starts the music, fading in. Turning it off is remembered.
-- Technicolor: the switch in the top-left corner (bottom-left on phones) runs a second print of the show. Its tickets are printed like an old studio screening ticket: a black border with scalloped ends, card panels with rounded-in corners and ruled frames, the title in Lexend Exa, the stub's type running sideways, and a different card colour each month (`CARDS` in `src/main.ts`). Each film has both tickets in the page; the mode shows one. The stage turns to emerald satin with a gelled spot, halation and a lightly grained grade (`uTech` in `src/curtain.ts`), with a faint grain and the odd speck of dust over the page (`src/film.ts`). The choice is remembered.
+- **Taking your seat.** The page opens dark. The visitor's click (or tap, or key press) takes their seat: the spotlight strikes, the title fades up and the music fades in.
+- **The stage** is a WebGL shader (`src/curtain.ts`): two velvet panels with irregular folds that drift as they fall, hems on the boards, and one followspot on centre stage. It falls back to a CSS gradient if WebGL isn't available.
+- **The tickets** are printed like an old screening ticket: scalloped ends, card panels with rounded-in corners and ruled frames, a burst in each corner, the film's title, director and rating on the face, and along the foot the day, genres, language and running time. The stub carries the date, ADMIT ONE running sideways between the film's name and its Letterboxd link, and the ticket's number in the year's order. The card changes colour each month (`CARDS` in `src/main.ts`).
+- **Printed, then handled.** Everything on a ticket goes through the press (the `#ink` SVG filter in `index.html`): edges bitten by the card's fibres, ink bled in and taken unevenly, then multiplied into a paper scan so the card shows through. The red is a second pass that never lands quite on the black. Some tickets are folded in half, and every edge is frayed and grimed; the wear is baked once per ticket size on a canvas (`src/wear.ts`) so scrolling stays smooth.
+- **The pile** works like [concerts.lynnandtonic.com](https://concerts.lynnandtonic.com/): every ticket is `position: sticky` at the same height, each tilted a little differently.
+
+## Three prints
+
+The switch in the top-left corner (a menu on phones) runs the show in one of three prints. The choice is remembered.
+
+- **Velvet**, the default: red velvet under a warm spot.
+- **Black & white**: the velvet print run through a silver-only stock, with a touch more contrast and a faint warmth in the greys.
+- **La La Land**: the curtains draw back, turned midnight blue, onto a painted magic-hour backdrop of the hills and the HOLLYWOOD sign, and the title is lit in neon. The tickets change to an art deco design: blush card with a pink stub, the title and ADMIT ONE in bold, double rules, and a second frame inside the first, every corner concentric. Every line keeps its size and place, so switching prints, the words don't move.
+
+Changing to or from La La Land, the tickets in view soften out of focus and back into the new print.
+
+## Type and music
+
+- Fonts: Parisienne for the title and The End, Josefin Sans for the words around it, and Lexend Exa for everything printed on the tickets.
+- Music: Mia & Sebastian's Theme, a piano cover by uzxir on SoundCloud, credited and linked in the corner as SoundCloud's terms ask. SoundCloud's player streams it from a hidden frame and the little record is the control. Turning it off is remembered.
+- The paper texture is built from ambientCG's Paper006 scan (CC0); see `public/textures/SOURCE.txt`.
