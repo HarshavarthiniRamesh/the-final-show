@@ -152,7 +152,13 @@ let taglineH = 0;function measure() {
   curtain?.resize();
   stageDirty = true;
   fitTitles();
-  stickTickets();  layout();
+  stickTickets();
+  // Where The End's words sit on the page, and where the page starts to bring them on (see spotY).
+  const end = document.querySelector<HTMLElement>(".the-end")!.getBoundingClientRect();
+  endMid = end.top + window.scrollY + end.height / 2;
+  endFrom = document.querySelector<HTMLElement>(".fin")!.getBoundingClientRect().top + window.scrollY - viewH;
+  pageH = document.documentElement.scrollHeight;
+  layout();
   clearTimeout(wearSoon);
   wearSoon = window.setTimeout(wear, 250);
 }
@@ -256,6 +262,8 @@ function layout() {
     curtain.hush = [taglineY, taglineY + taglineH];
     stageDirty = true;
   }
+  // Bringing on The End, the spot is moving onto it (spotY).
+  if (window.scrollY > endFrom) stageDirty = true;
   fly.style.opacity = String(k);  title.style.setProperty("--p", String(progress));
   document.documentElement.classList.toggle("scrolled", progress > 0.98);
 
@@ -267,7 +275,8 @@ function layout() {
 /**
  * The house is dark when the page opens. The visitor's first click, tap or key press
  * strikes the followspot (with a couple of flickers) and starts the music together;
- * browsers only allow sound after a gesture like that. The spot never moves.
+ * browsers only allow sound after a gesture like that. The spot stays put but for settling
+ * on The End (spotY).
  */
 let struck: number | null = null;
 const STRIKE = entrance.strike; // ms of darkness between the click and the light
@@ -283,12 +292,29 @@ function lightAt(ms: number) {
   return Math.min(1, 0.3 + ease(Math.min(1, (t - 280) / 450)) * 0.7);
 }
 
+/**
+ * Where the spot is centred, down the screen. It hangs a little above the middle, where the
+ * title rests, and as the last scroll brings on The End it settles on the words instead.
+ * They come to rest against the foot of the page, and on a phone the foot is wherever the
+ * browser's toolbar leaves it, in or out: so where they rest is worked out from the screen's
+ * height as it is now, not as it was laid out.
+ */
+let endMid = 0;
+let endFrom = 0;
+let pageH = 0;
+function spotY() {
+  const top = window.scrollY;
+  const last = pageH - window.innerHeight;
+  const k = ease(clamp((top - endFrom) / Math.max(last - endFrom, 1), 0, 1));
+  return lerp(viewH * 0.46, endMid - last, k);
+}
+
 function paintStage(now: number) {
   if (!curtain) return;
   const vw = viewW;
   const vh = viewH;
   const light = Math.max(lightAt(now), entrance.house(now));
-  curtain.spot1 = { x: vw / 2, y: vh * 0.46, r: Math.min(Math.max(vw * 0.38, 190), vh * 0.46), intensity: light };
+  curtain.spot1 = { x: vw / 2, y: spotY(), r:Math.min(Math.max(vw * 0.38, 190), vh * 0.46), intensity: light };
   curtain.dim = lerp(0.2, 1, light);
   entrance.light(curtain, now);
   curtain.tech = tech.at(now);
@@ -358,7 +384,7 @@ function setPrint(next: Print, animate: boolean) {
     b.setAttribute("aria-checked", String(checked));
     b.tabIndex = checked ? 0 : -1;
     if (checked) {
-      $("prints-mark").textContent = b.dataset.mark ?? "";
+      $("prints-mark").dataset.swatch = next;
       $("prints-toggle").setAttribute("aria-label", `Theme: ${b.textContent!.trim()}`);
     }
   }

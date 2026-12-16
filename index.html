@@ -54,15 +54,15 @@
 
     <div class="prints" id="prints">
       <!-- On a phone the prints fold into a menu under this button (style.css). It says only
-           "Theme", the one showing marked by its initials in a ring before it: a print's
-           full name beside the logo ran into it. -->
+           "Theme", the one showing marked by a small swatch of its colours before it: a
+           print's full name beside the logo ran into it. -->
       <button type="button" class="prints-toggle" id="prints-toggle" aria-expanded="false" aria-controls="print-list" aria-label="Theme: Velvet">
-        <span class="prints-mark" id="prints-mark" aria-hidden="true">V</span>
+        <span class="prints-mark" id="prints-mark" data-swatch="velvet" aria-hidden="true"></span>
         <span>Theme</span>
         <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
       </button>
       <div class="print-list" id="print-list" role="radiogroup" aria-label="Print">
-      <button type="button" role="radio" data-print="velvet" data-mark="V" aria-checked="true">Velvet</button>
+      <button type="button" role="radio" data-print="velvet" aria-checked="true">Velvet</button>
       <!-- Technicolor is parked, not gone: its shader, grain, title and ticket styles are all
            still in place. To bring it back, restore this button (between Velvet and Black &
            white) and add "technicolor" back to PRINTS in src/main.ts, in the same place.
@@ -70,8 +70,8 @@
         <span class="dyes" aria-hidden="true"><i></i><i></i><i></i></span>Technicolor
       </button>
       -->
-      <button type="button" role="radio" data-print="mono" data-mark="BW" aria-checked="false">Black &amp; white</button>
-      <button type="button" role="radio" data-print="lalaland" data-mark="LL" aria-checked="false">La La Land</button>
+      <button type="button" role="radio" data-print="mono" aria-checked="false">Black &amp; white</button>
+      <button type="button" role="radio" data-print="lalaland" aria-checked="false">La La Land</button>
       </div>
     </div>    <div class="mono-print" aria-hidden="true"></div>
 

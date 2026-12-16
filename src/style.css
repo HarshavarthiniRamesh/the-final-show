@@ -481,7 +481,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
      shorter by as much, so the pile is just gone when it centres: on a phone's short
      tickets the long rest felt like dead scrolling. */
   .stack { padding-bottom: 8vh; }
-  main .fin { min-height: 92vh; }
+  main .fin { min-height: 96vh; }
   /* The ink's grain is drawn in pixels, so the half-size ticket takes a half-size press
      (#ink-small, index.html). */
   .ticket .tc-face > *, .ticket .tc-stub > *, .ticket .tc-face::before, .ticket .tc-stub::before { filter: url(#ink-small); }
@@ -1046,9 +1046,9 @@ html:not(.lit) .prints { opacity: 0; pointer-events: none; }
   .prints .prints-toggle {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     height: 44px;
-    padding: 0 4px;
+    padding: 0 2px;
     border: 0;
     background: none;
     cursor: pointer;
@@ -1056,20 +1056,21 @@ html:not(.lit) .prints { opacity: 0; pointer-events: none; }
     color: var(--words);
     text-shadow: 0 0 0.6em var(--halo-far);
   }
-  /* The print showing, by its initials in a small ring. */
-  .prints-mark {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    margin-right: 1px;
-    border: 1px solid currentColor;
+  /* The print showing, as a swatch of its two colours, cut straight across like a split
+     filter gel: the velvet and its cream title, black and white, the night sky and the
+     neon. The same swatch marks each print in the menu. */
+  [data-swatch="velvet"], .print-list [data-print="velvet"] { --swatch-a: #8e1820; --swatch-b: #f3dfc1; }
+  [data-swatch="mono"], .print-list [data-print="mono"] { --swatch-a: #141414; --swatch-b: #ececec; }
+  [data-swatch="lalaland"], .print-list [data-print="lalaland"] { --swatch-a: #2b2468; --swatch-b: #f39cc6; }
+  .prints-mark, .print-list button[role="radio"]::before {
+    flex: none;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    font-size: 8px;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    padding-top: 1px;
+    background: linear-gradient(135deg, var(--swatch-a) 50%, var(--swatch-b) 50%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent);
   }
+  .print-list button[role="radio"]::before { content: ""; margin-right: 3px; }
   .prints-toggle svg { width: 10px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.25s ease; }
   .prints.open .prints-toggle svg { rotate: 180deg; }
   .prints-toggle:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; border-radius: 4px; }
