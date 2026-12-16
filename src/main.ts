@@ -121,7 +121,6 @@ const title = $("title");
 const tagline = $("tagline");
 const kicker = $("kicker");
 const cue = $("cue");
-const fly = document.querySelector<HTMLElement>(".fly")!;
 const canvas = $<HTMLCanvasElement>("curtain");
 const curtain = Curtain.create(canvas);
 if (!curtain) document.documentElement.classList.add("no-webgl");
@@ -331,7 +330,7 @@ function layout() {
     curtain.hush = [taglineY, taglineY + taglineH];
     stageDirty = true;
   }
-  fly.style.opacity = String(k);  title.style.setProperty("--p", String(progress));
+  title.style.setProperty("--p", String(progress));
   document.documentElement.classList.toggle("scrolled", progress > 0.98);
 
   if (reduced.matches) paintStage(performance.now());

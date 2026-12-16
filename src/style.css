@@ -8,8 +8,6 @@
 
 :root {
   --label: #74201a;
-  --fly-a: rgba(12, 0, 1, 0.92);
-  --fly-b: rgba(12, 0, 1, 0.55);
   --cream: #fbe9cf;
   --cream-soft: rgba(251, 233, 207, 0.78);
   --night: #0c0001;
@@ -45,8 +43,6 @@
 html.technicolor {
   --night: #030c05;
   --label: #d8231e;
-  --fly-a: rgba(3, 10, 5, 0.92);
-  --fly-b: rgba(3, 10, 5, 0.55);
   /* On the green curtain the words turn a buttery dye-transfer yellow. */
   --words: #fbe6a6;
   --words-soft: rgba(251, 230, 166, 0.72);
@@ -67,8 +63,6 @@ html.technicolor {
    tube core, glowing pink, the glow spreading violet into the dusk around it. */
 html.lalaland {
   --night: #07061a;
-  --fly-a: rgba(7, 6, 26, 0.9);
-  --fly-b: rgba(7, 6, 26, 0.5);
   --words: #fde9ec;
   --words-soft: rgba(253, 233, 236, 0.74);
   --halo: rgba(255, 150, 210, 0.3);
@@ -152,28 +146,21 @@ a { color: inherit; }
 }
 
 /* A strip of the curtain itself, its top, laid over the page (main.ts copies it in each time
-   the curtain is drawn), clear at its foot: words and tickets scrolling up toward the logo
-   fade into the cloth, rather than sliding on under it. */
+   the curtain is drawn), solid under the logo and clear at its foot: words and tickets on
+   their way up and out fade into the cloth before they reach the logo. It ends above where
+   the tickets pin (main.ts, stickTickets: 120px down at the least, 124 on a phone), so the
+   pile itself is never veiled, only what's leaving it. */
 .valance {
   position: fixed;
   inset: 0 0 auto;
   width: 100%;
-  height: calc(var(--stick) + 10px);
+  height: 116px;
   z-index: 2;
   pointer-events: none;
-  mask-image: linear-gradient(#000 50%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
 }
+@media (max-width: 640px) { .valance { height: 104px; } }
 .no-webgl .valance { display: none; }
-/* Darkens the top once the title becomes the logo, so tickets pass under it cleanly. */
-.fly {
-  position: fixed;
-  inset: 0 0 auto;
-  height: calc(var(--stick) + 10px);
-  background: linear-gradient(var(--fly-a), var(--fly-b) 60%, transparent);
-  z-index: 2;
-  opacity: 0;
-  pointer-events: none;
-}
 
 /* ── title ───────────────────────────────────────────────────────────── */
 
@@ -1008,7 +995,7 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
     grid-template-columns: 1fr;
     gap: 1.7cqi;
     padding: 4.2cqi 0 3.6cqi;
-    font-size: 3.7cqi;
+    font-size: 3.3cqi;
     line-height: 1.3;
     letter-spacing: 0.06em;
   }
@@ -1046,7 +1033,7 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
     letter-spacing: 0.08em;
   }
   .tc-date { rotate: 180deg; }
-  .tc-mid { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 0.8cqi; }
+  .tc-mid { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 2.2cqi; }
   .tc-mid > p { writing-mode: horizontal-tb; rotate: none; padding: 0; max-width: 100%; }
   .tc-mid > .tc-name { line-height: 1.4; }
   .tc-name { font-size: 3.1cqi; }
@@ -1300,13 +1287,13 @@ html:not(.lit) .music, .music.unavailable { opacity: 0; pointer-events: none; }
    the record is lifted: lighter grooves, a pale label, its rim and sheen catching the light. */
 html.mono .record {
   background:
-    radial-gradient(circle, #111 0 6%, #b9b2aa 7% 30%, #3a3a3a 31% 32%, transparent 33%),
-    repeating-radial-gradient(circle, #232323 0 1px, #353535 1.5px 2.5px),
-    #262626;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    radial-gradient(circle, #111 0 6%, #6f6a65 7% 30%, #2c2c2c 31% 32%, transparent 33%),
+    repeating-radial-gradient(circle, #1b1b1b 0 1px, #262626 1.5px 2.5px),
+    #1d1d1d;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 html.mono .record::after {
-  background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.3) 12%, transparent 17% 58%, rgba(255, 255, 255, 0.2) 62%, transparent 67%);
+  background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.16) 12%, transparent 17% 58%, rgba(255, 255, 255, 0.1) 62%, transparent 67%);
 }
 @keyframes spin { to { rotate: 1turn; } }
 .disc:focus-visible { outline: 1px solid var(--cream); outline-offset: 4px; border-radius: 50%; }
