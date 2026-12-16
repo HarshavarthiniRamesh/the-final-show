@@ -1,0 +1,561 @@
+import { Curtain } from "./curtain";
+import { Film as FilmPrint } from "./film";
+import { bakeWear, wearKey } from "./wear";
+import { Entrance } from "./entrance";
+import data from "./films.json";
+
+interface Film {
+  title: string;
+  year: number;
+  director: string;
+  watched: string; // YYYY-MM-DD
+  genres: string[];
+  language?: string; // primary language, from Letterboxd
+  rating: number | null; // 0.5 – 5
+  rewatch?: boolean; // marked as a rewatch in the Letterboxd diary
+  runtime: number | null; // minutes
+  letterboxd: string;
+}
+
+const films = (data as Film[]).slice().sort((a, b) => a.watched.localeCompare(b.watched));
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+// ── tickets ─────────────────────────────────────────────────────────────
+
+/**
+ * Tickets are printed like an old screening ticket, in every colour mode: scalloped ends,
+ * ruled frames with rounded-in corners, ruled boxes, the stub's type running sideways.
+ * The card stock changes colour each month.
+ */
+const CARDS = ["#e3c272", "#e7aaa4", "#b9d2b0", "#a9c4d8", "#eed98a", "#cbb6d8", "#eaa787", "#c6d09c", "#efc08f", "#ecb2c5", "#b4cee0", "#e3c272"];
+/** The pile looks thrown, not stacked: a tilt and a nudge per ticket. */
+const TILTS = [-2.2, 1.6, -0.7, 2.5, -1.6, 0.9, -2.8, 1.9, -1.1, 2.2, -0.4, 1.3];
+const NUDGES = [-6, 8, -2, 5, -9, 3, 7, -4, 2, -7, 6, -3];
+/** How far each ticket's red pass landed off the black, in hundredths of the ticket's width. */
+const REG = ["0.12cqi -0.08cqi", "-0.1cqi 0.06cqi", "0.05cqi 0.12cqi", "-0.14cqi -0.04cqi", "0.09cqi 0.1cqi", "-0.06cqi -0.11cqi", "0.15cqi 0.02cqi"];
+/** Wear differs ticket to ticket: some were folded once, down or across, most weren't.
+ *  (La La Land's tickets are only ever folded across, short side to short side: style.css.) */
+const CREASES = ["", "--crease:41%;--crease-dir:90deg", "", "--crease:54%;--crease-dir:0deg", "", "", "--crease:63%;--crease-dir:90deg", "", "--crease:47%;--crease-dir:0deg", ""];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function runtime(min: number | null) {
+  if (!min) return "—";
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return h ? `${h} hr ${m} min` : `${m} min`;
+}
+
+function stars(r: number | null) {
+  if (r == null) return `<span class="unrated">Unrated</span>`;
+  const full = Math.floor(r);
+  const half = r - full >= 0.5;
+  return `<span class="stars" role="img" aria-label="${r} out of 5">${"★".repeat(full)}${half ? "½" : ""}</span>`;
+}
+
+function ticket(f: Film, i: number) {
+  const [y, mo, d] = f.watched.split("-").map(Number);
+  const date = new Date(y, mo - 1, d);
+  const num = String(i + 1).padStart(3, "0");
+  const link = f.letterboxd || `https://letterboxd.com/search/films/${encodeURIComponent(f.title)}/`;
+  const genres = f.genres.slice(0, 2).map(esc).join("<br />") || "—";
+  const lang = esc(f.language || "");
+  const director = esc(f.director || "—");
+  const title = esc(f.title);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const style = `--card:${CARDS[(mo - 1) % 12]};--tilt:${TILTS[i % TILTS.length]}deg;--nudge:${NUDGES[i % NUDGES.length]}px;--len:${Math.max(f.title.length, 9)};--fox-x:${(i * 173) % 700}px;--fox-y:${(i * 311) % 700}px;--reg:${REG[i % REG.length]};${CREASES[i % CREASES.length]}`;
+  const lb = `<a class="lb" href="${esc(link)}" target="_blank" rel="noopener">Letterboxd<span class="sr"> page for ${title}</span></a>`;
+  return `
+<li class="slot" style="${style}">
+  <article class="ticket tc" aria-labelledby="tc-film-${i}">
+    <div class="tc-face">
+      <p class="tc-rule"><span>${f.rewatch ? `<b class="tc-re">A rewatch of</b>` : "A screening of"}</span></p>
+      <h2 class="tc-film" id="tc-film-${i}">${title} <span class="tc-yr">(${f.year})</span></h2>
+      <p class="tc-by">Directed by ${director}</p>
+      <p class="tc-rate"><span class="sr">My rating: </span>${stars(f.rating)}</p>
+      <div class="tc-foot">
+        <p><time datetime="${f.watched}">${DAYS[date.getDay()]}<br />${MONTH_NAMES[mo - 1]} ${d}</time></p>
+        <p>${genres}</p>
+        <p>${[lang, runtime(f.runtime)].filter(Boolean).join("<br />")}</p>
+      </div>
+      <i class="tc-orn" aria-hidden="true"></i>
+    </div>
+    <div class="tc-stub">
+      <p class="tc-date" aria-hidden="true">${pad(d)}.${pad(mo)}.${y}</p>
+      <div class="tc-mid">
+        <p class="tc-name" aria-hidden="true">${title} (${f.year})</p>
+        <p class="tc-admit" aria-hidden="true">Admit<br />One</p>
+        <p class="tc-link">${lb}</p>
+      </div>
+      <p class="tc-no" aria-hidden="true">No. <b>${num}</b></p>
+      <i class="tc-orn" aria-hidden="true"></i>
+    </div>
+  </article>
+</li>`;
+}
+
+$("stack").innerHTML = films.map(ticket).join("");
+
+const minutes = films.reduce((s, f) => s + (f.runtime ?? 0), 0);
+const hours = Math.round(minutes / 60);
+const genres = new Set(films.flatMap((f) => f.genres)).size;
+const rewatches = films.filter((f) => f.rewatch).length;
+const again = rewatches ? `, ${rewatches} ${rewatches === 1 ? "rewatch" : "rewatches"}` : "";
+// The programme has the screen to itself before the tickets come up.
+$("programme").innerHTML = films.length
+  ? `<span>${films.length} films${again}, ${genres} genres, and ${hours} hours spent immersed in good stories.</span>`
+  : "<span>No films yet.</span>";
+new IntersectionObserver(
+  ([e]) => $("programme").classList.toggle("shown", e.isIntersecting),
+  { rootMargin: "-30% 0px -30% 0px" },
+).observe($("programme"));
+
+// ── title → logo, spotlights ────────────────────────────────────────────
+
+const title = $("title");
+const tagline = $("tagline");
+const kicker = $("kicker");
+const cue = $("cue");
+const fly = document.querySelector<HTMLElement>(".fly")!;
+const canvas = $<HTMLCanvasElement>("curtain");
+const curtain = Curtain.create(canvas);
+if (!curtain) document.documentElement.classList.add("no-webgl");
+
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+// PROTOTYPE: the opening screen, three ways (entrance.ts).
+const entrance = new Entrance(document.documentElement, reduced, canvas);
+
+// Measured once per resize, so the scroll handler only writes styles and never waits on layout.
+let natH = 0;
+let kickerH = 0;
+let taglineH = 0;function measure() {
+  title.style.transform = "none";
+  const r = title.getBoundingClientRect();
+  natH = r.height;
+  kickerH = kicker.offsetHeight;
+  taglineH = tagline.offsetHeight;
+  curtain?.resize();
+  stageDirty = true;
+  fitTitles();
+  stickTickets();  layout();
+  clearTimeout(wearSoon);
+  wearSoon = window.setTimeout(wear, 250);
+}
+
+/** Gives every ticket its baked worn edge, for its size (wear.ts). */
+let wearSoon = 0;
+let wornFor = "";
+async function wear() {
+  const slots = [...document.querySelectorAll<HTMLElement>(".slot")];
+  const cuts = slots.map((slot) => {
+    const css = getComputedStyle(slot.querySelector(".ticket")!);
+    const w = slot.offsetWidth;
+    const cqi = w / 100;
+    return {
+      w,
+      h: slot.offsetHeight,
+      cut: parseFloat(css.getPropertyValue("--cut")) / 100,
+      cx: (parseFloat(css.getPropertyValue("--cx")) || 0) * cqi,
+      cy: (parseFloat(css.getPropertyValue("--cy")) || 0) * cqi,
+      notch: parseFloat(css.getPropertyValue("--notch")) * cqi,
+    };
+  });
+  // Only when the tickets' size has changed: new pictures repaint every ticket.
+  const key = JSON.stringify([cuts, window.devicePixelRatio]);
+  if (key === wornFor) return;
+  wornFor = key;
+  const baked = await bakeWear(cuts, window.devicePixelRatio || 1);
+  if (!baked) return;
+  slots.forEach((slot, i) => {
+    const c = cuts[i];
+    const b = baked.get(wearKey(c))!;
+    slot.style.setProperty("--wear-mask", `url(${b.mask})`);
+    slot.style.setProperty("--wear-grime", `url(${b.grime})`);
+    slot.style.setProperty("--wear-pad", `${b.pad}px`);
+    slot.style.setProperty("--wear-shadow", `url(${b.shadow})`);
+    slot.style.setProperty("--shadow-pad", `${b.shadowPad}px`);
+  });
+  $("stack").classList.add("baked");
+}
+
+/** Every ticket is the same size, so a long title is set smaller until the face holds it. */
+function fitTitles() {
+  for (const t of document.querySelectorAll<HTMLElement>(".ticket")) {
+    const face = t.querySelector<HTMLElement>(".tc-face")!;
+    let fit = 1;
+    t.style.setProperty("--fit", "1");
+    while (face.scrollHeight > face.clientHeight + 1 && fit > 0.5) {
+      fit -= 0.05;
+      t.style.setProperty("--fit", fit.toFixed(2));
+    }
+  }
+}
+
+/** Each ticket pins in the middle of the screen, never up under the logo. */
+function stickTickets() {
+  const vh = window.innerHeight;
+  const clear = window.innerWidth < 640 ? 124 : 120;
+  // Nothing about a ticket's painting changes as the page scrolls: when it did (tickets
+  // deep in the pile were left unpainted), the ones uncovered on the way back up showed up
+  // blank for a frame or two before the browser caught up.
+  for (const slot of document.querySelectorAll<HTMLElement>(".slot")) {
+    slot.style.top = `${Math.max(clear, (vh - slot.offsetHeight) / 2)}px`;
+  }
+}
+
+let progress = 0;
+
+function layout() {
+  const vh = window.innerHeight;
+  const vw = window.innerWidth;
+  progress = clamp(window.scrollY / (vh * 0.6), 0, 1);
+  const k = ease(progress);
+  // Scrolled up, the title becomes a small logo centred on the same line as the print
+  // picker and the music credit (top: 44px, 46px tall, so centred at 67px). On phones that
+  // line is at the very top: the print menu left, the logo between, the record right.
+  // (On a phone a little smaller, so the longest print's name, Black & white, clears it.)
+  const logoH = vw < 640 ? 38 : 72;
+  const logoMid = vw < 640 ? 36 : 67;
+  const s = lerp(1, logoH / natH, k);
+  const top = lerp(vh * 0.46 - natH / 2, logoMid - logoH / 2, k);
+  title.style.transform = `translate(-50%, ${top}px) scale(${s})`;
+  // As in the Figma frame: "Presenting you" a little over a quarter of the way down, the
+  // description near the foot, each kept clear of the title on short screens.
+  const words = String(clamp(1 - progress * 2.4, 0, 1));
+  const restTop = vh * 0.46 - natH / 2;
+  const kickerY = Math.min(vh * 0.26, restTop + natH * 0.12 - kickerH);
+  const taglineY = Math.min(Math.max(vh * 0.77, restTop + natH * 0.92), vh - taglineH - 56);
+  kicker.style.opacity = words;
+  kicker.style.transform = `translate(-50%, ${kickerY - progress * 30}px)`;
+  tagline.style.opacity = words;
+  tagline.style.transform = `translate(-50%, ${taglineY - progress * 30}px)`;
+  // The scroll nudge hangs in the gap under the description, and is the first thing to go.
+  const cueY = taglineY + taglineH + 10;
+  cue.style.opacity = String(clamp(1 - progress * 6, 0, 1));
+  cue.style.transform = `translateY(${cueY}px)`;
+  const cueH = `${clamp(vh - cueY - 10, 30, 64)}px`;
+  cue.style.height = cueH;
+  cue.style.setProperty("--cue-h", cueH);
+  // La La Land lays a band of evening mist over the city where the description rests.
+  if (curtain && (curtain.hush[0] !== taglineY || curtain.hush[1] !== taglineY + taglineH)) {
+    curtain.hush = [taglineY, taglineY + taglineH];
+    stageDirty = true;
+  }
+  fly.style.opacity = String(k);  title.style.setProperty("--p", String(progress));
+  document.documentElement.classList.toggle("scrolled", progress > 0.98);
+
+  if (reduced.matches) paintStage(performance.now());
+}
+
+// ── the stage light ─────────────────────────────────────────────────────
+
+/**
+ * The house is dark when the page opens. The visitor's first click, tap or key press
+ * strikes the followspot (with a couple of flickers) and starts the music together;
+ * browsers only allow sound after a gesture like that. The spot never moves.
+ */
+let struck: number | null = null;
+const STRIKE = entrance.strike; // ms of darkness between the click and the light
+function lightAt(ms: number) {
+  if (struck === null) return 0;
+  if (reduced.matches) return 1;
+  const t = ms - struck - STRIKE;
+  if (t < 0) return 0;
+  if (t < 60) return 0.55;
+  if (t < 150) return 0.08;
+  if (t < 210) return 0.75;
+  if (t < 280) return 0.3;
+  return Math.min(1, 0.3 + ease(Math.min(1, (t - 280) / 450)) * 0.7);
+}
+
+function paintStage(now: number) {
+  if (!curtain) return;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const light = Math.max(lightAt(now), entrance.house(now));
+  curtain.spot1 = { x: vw / 2, y: vh * 0.46, r: Math.min(Math.max(vw * 0.38, 190), vh * 0.46), intensity: light };
+  curtain.dim = lerp(0.2, 1, light);
+  entrance.light(curtain, now);
+  curtain.tech = tech.at(now);
+  curtain.lala = lala.at(now);
+  curtain.draw(now / 1000);
+}
+
+const root = document.documentElement;
+
+// ── Technicolor ─────────────────────────────────────────────────────────
+
+/**
+ * Three prints of the show. Velvet is the default. Technicolor swaps in emerald satin,
+ * a gelled spot and tickets on bright card: the curtain cross-fades in the shader, the
+ * page's colours transition in CSS, and the title's colour layers slide into register.
+ * Black and white is the velvet print run through a silver-only stock (CSS, .mono-print).
+ * La La Land opens the curtains on a magic-hour backdrop, taking its time about it.
+ * The choice is remembered.
+ */
+type Print = "velvet" | "technicolor" | "mono" | "lalaland";
+// The prints on offer, in the picker's order. Technicolor is parked: everything for it
+// stays (the type above, setPrint, the shader and the styles), but it isn't offered. To
+// bring it back, put "technicolor" after "velvet" here and restore its button in
+// index.html. Anyone who had chosen it is shown the velvet print instead.
+const PRINTS: Print[] = ["velvet", "mono", "lalaland"];
+const film = new FilmPrint($<HTMLCanvasElement>("print"));
+const printBtns = [...document.querySelectorAll<HTMLButtonElement>("#prints [data-print]")];
+const saved = localStorage.getItem("final-show-colour") as Print | null;
+let print: Print = saved && PRINTS.includes(saved) ? saved : "velvet";
+
+/** A 0–1 blend in the shader that eases toward on or off, picking up from wherever it is. */
+class Blend {
+  private from = 0;
+  private to = 0;
+  private t0 = -1e9;
+  constructor(private ms: number) {}
+  get on() { return this.to === 1; }
+  /** Still on its way from one print to the other. */
+  moving(now: number) { return !reduced.matches && now - this.t0 < this.ms; }
+  at(now: number) {
+    if (reduced.matches) return this.to;
+    return lerp(this.from, this.to, ease(clamp((now - this.t0) / this.ms, 0, 1)));
+  }
+  set(on: boolean, now: number, animate: boolean) {
+    this.from = animate ? this.at(now) : on ? 1 : 0;
+    this.to = on ? 1 : 0;
+    this.t0 = now;
+  }
+}
+const tech = new Blend(1100);
+const lala = new Blend(2600);
+
+function setPrint(next: Print, animate: boolean) {
+  const now = performance.now();
+  const on = next === "technicolor";
+  tech.set(on, now, animate);
+  lala.set(next === "lalaland", now, animate);
+  print = next;
+  root.classList.toggle("technicolor", on);
+  root.classList.toggle("mono", next === "mono");
+  const wasLala = root.classList.contains("lalaland");
+  root.classList.toggle("lalaland", next === "lalaland");
+  // La La Land's title is set heavier and wider, so a long one may need setting smaller.
+  if (wasLala !== (next === "lalaland")) fitTitles();
+  for (const b of printBtns) {
+    const checked = b.dataset.print === next;
+    b.setAttribute("aria-checked", String(checked));
+    b.tabIndex = checked ? 0 : -1;
+    if (checked) $("prints-now").textContent = b.textContent!.trim();
+  }
+  if (animate && !reduced.matches) {
+    root.classList.remove("reel");
+    void root.offsetWidth; // restart the animation
+    root.classList.add("reel");
+  }
+  if (reduced.matches) {
+    paintStage(now);
+    if (on) film.draw(now, true);
+  }
+}
+/** What card the tickets are printed on: changing print only re-prints them if this changes. */
+const stock = (p: Print) => (p === "lalaland" ? "deco" : p === "technicolor" ? "bright" : "aged");
+
+/**
+ * Re-print the tickets in view by cross-fading a picture of them in the old print to the
+ * new one (style.css). Animating their colours directly would repaint every inked card on
+ * every frame; this paints each once. Scrolling mid-fade cuts straight to the new print,
+ * since the pictures would otherwise hang still while the page moved under them.
+ */
+let fading: ViewTransition | null = null;
+function crossFade(from: Print, next: Print) {
+  const vh = window.innerHeight;
+  const slots = [...document.querySelectorAll<HTMLElement>(".slot")];
+  const inView = slots.filter((slot) => {
+    const r = slot.getBoundingClientRect();
+    return r.bottom > 0 && r.top < vh;
+  });
+  // Naming a ticket for the fade repaints it, so names stay on after the fade and only
+  // change for the tickets that have come into or gone out of view since the last one.
+  slots.forEach((slot, i) => {
+    const name = inView.includes(slot) ? `ticket-${i}` : "";
+    if (slot.style.viewTransitionName !== name) slot.style.viewTransitionName = name;
+  });
+  if (!inView.length) return setPrint(next, true);
+  root.classList.toggle("from-mono", from === "mono");
+  root.classList.toggle("to-mono", next === "mono");
+  // To or from La La Land the ticket's layout changes, so it refocuses rather than fading.
+  root.classList.toggle("refocus", from === "lalaland" || next === "lalaland");
+  const t = document.startViewTransition(() => setPrint(next, true));
+  fading = t;
+  const cut = () => t.skipTransition();
+  window.addEventListener("scroll", cut, { once: true, passive: true });
+  t.finished.finally(() => {
+    window.removeEventListener("scroll", cut);
+    if (fading !== t) return; // a newer change of print has taken over
+    fading = null;
+    root.classList.remove("from-mono", "to-mono", "refocus");
+  });
+}
+
+function choose(next: Print) {
+  if (next === print) return;
+  if (stock(next) !== stock(print) && "startViewTransition" in document && !reduced.matches) crossFade(print, next);
+  else setPrint(next, true);
+  localStorage.setItem("final-show-colour", next);
+}
+for (const b of printBtns) b.addEventListener("click", () => { choose(b.dataset.print as Print); openPrints(false); });
+// On a phone the prints fold into a menu under the one showing (style.css). It closes on a
+// choice, a tap anywhere else, or Escape.
+const printsToggle = $<HTMLButtonElement>("prints-toggle");
+function openPrints(open: boolean) {
+  $("prints").classList.toggle("open", open);
+  printsToggle.setAttribute("aria-expanded", String(open));
+}
+printsToggle.addEventListener("click", () => openPrints(printsToggle.getAttribute("aria-expanded") !== "true"));
+document.addEventListener("pointerdown", (e) => { if (!$("prints").contains(e.target as Node)) openPrints(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") openPrints(false); });
+// Radio-group keys: the arrows move the choice along the prints.
+$("prints").addEventListener("keydown", (e) => {
+  const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+  if (!step) return;
+  e.preventDefault();
+  const next = PRINTS[(PRINTS.indexOf(print) + step + PRINTS.length) % PRINTS.length];
+  choose(next);
+  printBtns[PRINTS.indexOf(next)].focus();
+});
+document.querySelector(".title a")!.addEventListener("animationend", () => root.classList.remove("reel"));
+setPrint(print, false);
+
+function enter() {
+  if (struck !== null) return;
+  struck = performance.now();
+  entrance.enter(struck);
+  root.classList.add("entered");
+  startMusic();
+  if (reduced.matches || !curtain) {
+    root.classList.add("lit");
+    paintStage(performance.now());
+  } else setTimeout(() => root.classList.add("lit"), STRIKE + 420);
+}
+for (const t of ["pointerdown", "keydown"]) window.addEventListener(t, enter, { once: true });
+
+/**
+ * The curtain is a full-screen shader, so it is only drawn when the picture changes: every
+ * frame while something moves (the light striking, a change of print, the description's
+ * mist following the scroll), otherwise once per film frame, 24 a second, which is all the
+ * grain and flicker step at. The sway and the twinkling are too slow to tell the difference.
+ */
+let stageDirty = true;
+let lastFilmFrame = -1;
+function frame(now: number) {
+  const filmFrame = Math.floor((now / 1000) * 24);
+  const striking = struck !== null && now - struck < STRIKE + 800;
+  if (stageDirty || striking || entrance.moving(now) || tech.moving(now) || lala.moving(now) || filmFrame !== lastFilmFrame) {
+    paintStage(now);
+    lastFilmFrame = filmFrame;
+    stageDirty = false;
+  }
+  if (tech.on || tech.at(now) > 0) film.draw(now);
+  if (!reduced.matches) requestAnimationFrame(frame);
+}
+
+window.addEventListener("scroll", layout, { passive: true });
+window.addEventListener("resize", () => { measure(); film.resize(); });
+reduced.addEventListener("change", () => requestAnimationFrame(frame));
+document.fonts.ready.then(measure);
+measure();
+requestAnimationFrame(frame);
+
+// ── music ───────────────────────────────────────────────────────────────
+
+/**
+ * Mia & Sebastian's Theme, a piano cover by uzxir on SoundCloud. SoundCloud's widget
+ * streams it from a hidden frame; the record in the corner is the control. Browsers
+ * only allow sound after a gesture, so it starts with the click that brings the lights
+ * up, fading in. Turning it off is remembered for the next visit.
+ */
+interface SCWidget {
+  bind(event: string, cb: () => void): void;
+  play(): void;
+  pause(): void;
+  seekTo(ms: number): void;
+  setVolume(v: number): void;
+}
+declare global {
+  interface Window { SC?: { Widget: ((el: HTMLIFrameElement) => SCWidget) & { Events: Record<string, string> } } }
+}
+
+const music = $("music");
+const soundBtn = $<HTMLButtonElement>("sound");
+const VOLUME = 55;
+let widget: SCWidget | null = null;
+let ready = false;
+let on = localStorage.getItem("final-show-sound") !== "off";
+let fade = 0;
+
+let announced = 0;
+function show(playing: boolean) {
+  // Whenever the music starts, its credit shows for a few seconds (on a phone, where the
+  // corner otherwise holds just the record).
+  if (playing && !music.classList.contains("playing")) {
+    music.classList.add("announce");
+    clearTimeout(announced);
+    announced = window.setTimeout(() => music.classList.remove("announce"), 5000);
+  }
+  music.classList.toggle("playing", playing);
+  soundBtn.setAttribute("aria-pressed", String(playing));
+  soundBtn.setAttribute("aria-label", playing ? "Turn the music off" : "Turn the music on");
+}
+
+function fadeTo(target: number, ms: number, done?: () => void) {
+  cancelAnimationFrame(fade);
+  const t0 = performance.now();
+  const from = target > 0 ? 0 : VOLUME;
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / ms);
+    widget?.setVolume(from + (target - from) * k);
+    if (k < 1) fade = requestAnimationFrame(step);
+    else done?.();
+  };
+  fade = requestAnimationFrame(step);
+}
+
+function startMusic() {
+  if (!on || !widget || !ready) return;
+  widget.setVolume(0);
+  widget.play();
+  fadeTo(VOLUME, 2500);
+  show(true);
+}
+
+function stopMusic() {
+  show(false);
+  fadeTo(0, 600, () => widget?.pause());
+}
+
+soundBtn.addEventListener("click", () => {
+  on = !music.classList.contains("playing");
+  localStorage.setItem("final-show-sound", on ? "on" : "off");
+  if (on) startMusic();
+  else stopMusic();
+});
+
+function connect() {
+  const SC = window.SC;
+  if (!SC) return void setTimeout(connect, 200);
+  widget = SC.Widget($<HTMLIFrameElement>("sc"));
+  widget.bind(SC.Widget.Events.READY, () => {
+    ready = true;
+    if (struck !== null) startMusic(); // the visitor already clicked in
+  });
+  widget.bind(SC.Widget.Events.FINISH, () => { widget?.seekTo(0); widget?.play(); });
+  widget.bind(SC.Widget.Events.ERROR, () => music.classList.add("unavailable"));
+}
+connect();
+// If SoundCloud can't be reached (or the track is gone), the control quietly stays away.
+setTimeout(() => { if (!ready) music.classList.add("unavailable"); }, 15000);
+
+

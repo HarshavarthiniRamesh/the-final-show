@@ -1,0 +1,18 @@
+{
+  "name": "the-final-show",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "import": "node scripts/import-letterboxd.mjs",
+    "fetch": "node scripts/fetch-letterboxd.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0"
+  }
+}

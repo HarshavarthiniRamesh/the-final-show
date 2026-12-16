@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Final Show</title>
+    <meta name="description" content="Every film I watched this year." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Parisienne&family=Josefin+Sans:ital,wght@0,400;1,400&family=Lexend+Exa:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <button type="button" class="enter" id="enter">
+      <span class="fine">Click anywhere to take your seat</span>
+      <span class="coarse">Tap to take your seat</span>
+    </button>
+    <canvas id="curtain" class="curtain" aria-hidden="true"></canvas>
+    <div class="fly" aria-hidden="true"></div>
+
+    <header class="marquee" id="marquee">
+      <p class="kicker" id="kicker"><span>Now playing</span></p>
+      <h1 class="title" id="title">
+        <a href="#top" aria-label="The Final Show, back to the top">
+          <span class="the">The</span>
+          <span class="final">Final</span>
+          <span class="show">Show</span>
+        </a>
+        <span class="glint g1" aria-hidden="true"></span>
+        <span class="glint g2" aria-hidden="true"></span>
+              </h1>
+      <p class="tagline" id="tagline"><span>A compilation of all the films I watched this year.<br />Take your seat.</span></p>
+      <!-- Below the description, a thread of light running down: the show is further down. -->
+      <div class="cue" id="cue" aria-hidden="true"><i></i></div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-label="Introduction"></section>
+
+      <p class="programme" id="programme"></p>
+      <ol class="stack" id="stack" aria-label="Films, in the order I watched them"></ol>
+
+      <section class="fin" aria-label="The end">
+        <p class="the-end"><span>The End</span></p>
+        <p class="credits">Thanks for watching. Let’s connect on <a href="https://x.com/harshajayram" target="_blank" rel="noopener">X</a> or <a href="https://letterboxd.com/harshajayram/" target="_blank" rel="noopener">Letterboxd</a>.</p>
+        <!-- On a phone the corner shows only the record, so the music is credited here too. -->
+        <p class="credits music-credit">Music: <a href="https://soundcloud.com/uzair-khalid-148152667/mia-and-sebastian-theme-piano" target="_blank" rel="noopener">Mia &amp; Sebastian’s Theme</a>, piano by <a href="https://soundcloud.com/uzair-khalid-148152667" target="_blank" rel="noopener">uzxir</a></p>
+      </section>
+    </main>
+
+    <canvas id="print" class="print" aria-hidden="true"></canvas>
+
+    <div class="prints" id="prints">
+      <!-- On a phone the prints fold into a menu under this button (style.css). -->
+      <button type="button" class="prints-toggle" id="prints-toggle" aria-expanded="false" aria-controls="print-list">
+        <span id="prints-now">Velvet</span>
+        <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
+      </button>
+      <div class="print-list" id="print-list" role="radiogroup" aria-label="Print">
+      <button type="button" role="radio" data-print="velvet" aria-checked="true">Velvet</button>
+      <!-- Technicolor is parked, not gone: its shader, grain, title and ticket styles are all
+           still in place. To bring it back, restore this button (between Velvet and Black &
+           white) and add "technicolor" back to PRINTS in src/main.ts, in the same place.
+      <button type="button" role="radio" data-print="technicolor" aria-checked="false">
+        <span class="dyes" aria-hidden="true"><i></i><i></i><i></i></span>Technicolor
+      </button>
+      -->
+      <button type="button" role="radio" data-print="mono" aria-checked="false">Black &amp; white</button>
+      <button type="button" role="radio" data-print="lalaland" aria-checked="false">La La Land</button>
+      </div>
+    </div>    <div class="mono-print" aria-hidden="true"></div>
+
+    <aside class="music" id="music" aria-label="Music">
+      <button type="button" class="disc" id="sound" aria-pressed="true" aria-label="Turn the music off">
+        <span class="record" aria-hidden="true"></span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          <path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+          <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" />
+        </svg>
+      </button>
+      <p class="track">
+        <a href="https://soundcloud.com/uzair-khalid-148152667/mia-and-sebastian-theme-piano" target="_blank" rel="noopener">Mia &amp; Sebastian’s Theme</a>
+        <span>piano by <a href="https://soundcloud.com/uzair-khalid-148152667" target="_blank" rel="noopener">uzxir</a> via SoundCloud</span>
+      </p>
+      <!-- SoundCloud's own player does the streaming; it stays out of sight behind the control above. -->
+      <iframe
+        id="sc"
+        class="sc"
+        title="SoundCloud player"
+        allow="autoplay; encrypted-media"
+        tabindex="-1"
+        aria-hidden="true"
+        src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/1965275219&amp;auto_play=false&amp;visual=false&amp;show_artwork=false&amp;buying=false&amp;sharing=false&amp;download=false"
+      ></iframe>
+    </aside>
+
+    <!-- The press: how ink sits in the tickets' card (style.css applies it to all the print,
+         and multiplies the result into the paper, so the card shows through the ink).
+         1. Bitten: the edge pushed about by the card's fibres; no printed line is clean.
+         2. Spread: ink bleeds into the fibres, so the letters swell and their corners round
+            (a soft blur, then the edge firmed up again about where it was).
+         3. Density: the ink takes unevenly on the card's tooth, a fine mottle through it. -->
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="ink" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="fibres" />
+        <feDisplacementMap in="SourceGraphic" in2="fibres" scale="0.7" xChannelSelector="R" yChannelSelector="G" result="bitten" />
+        <feGaussianBlur in="bitten" stdDeviation="0.5" result="soft" />
+        <feComponentTransfer in="soft" result="spread">
+          <feFuncA type="linear" slope="1.6" intercept="-0.3" />
+        </feComponentTransfer>
+        <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="tooth" />
+        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 0 0 0 0.16" result="density" />
+        <feComposite in="spread" in2="density" operator="in" />
+      </filter>
+      <!-- The same press for a phone's ticket, drawn at about half the size: its grain, bite
+           and bleed are halved with it, so the ink looks as it does on the full-size one. -->
+      <filter id="ink-small" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="1.875" numOctaves="2" seed="4" result="fibres" />
+        <feDisplacementMap in="SourceGraphic" in2="fibres" scale="0.34" xChannelSelector="R" yChannelSelector="G" result="bitten" />
+        <feGaussianBlur in="bitten" stdDeviation="0.24" result="soft" />
+        <feComponentTransfer in="soft" result="spread">
+          <feFuncA type="linear" slope="1.6" intercept="-0.3" />
+        </feComponentTransfer>
+        <feTurbulence type="fractalNoise" baseFrequency="2.29" numOctaves="2" seed="9" result="tooth" />
+        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 0 0 0 0.16" result="density" />
+        <feComposite in="spread" in2="density" operator="in" />
+      </filter>
+      <!-- Handling: the ticket's own edge, applied to each whole ticket (style.css, .slot).
+           1. The die-cut outline wanders: a slow wobble, then fibres frayed along it.
+           2. Handling grime: fingers darken the edge in patches, soft and broken, fading
+              inward, never a clean outline. -->
+      <filter id="worn" x="-3%" y="-6%" width="106%" height="112%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="wobble" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="12" result="fray" />
+        <feDisplacementMap in="SourceAlpha" in2="wobble" scale="3" xChannelSelector="R" yChannelSelector="G" result="wandered" />
+        <feDisplacementMap in="wandered" in2="fray" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="edge" />
+        <feComposite in="SourceGraphic" in2="edge" operator="in" result="cut" />
+        <feMorphology in="edge" operator="erode" radius="2" result="inner" />
+        <feGaussianBlur in="inner" stdDeviation="3" result="innerSoft" />
+        <feComposite in="edge" in2="innerSoft" operator="out" result="rim" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="21" result="rub" />
+        <feColorMatrix in="rub" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.1" result="handled" />
+        <feComposite in="rim" in2="handled" operator="in" result="grimeArea" />
+        <feFlood flood-color="#5a3c22" flood-opacity="0.45" />
+        <feComposite in2="grimeArea" operator="in" result="grime" />
+        <feMerge>
+          <feMergeNode in="cut" />
+          <feMergeNode in="grime" />
+        </feMerge>
+      </filter>
+    </svg>
+    <script type="module" src="/src/main.ts"></script>
+    <script src="https://w.soundcloud.com/player/api.js" async></script>
+  </body>
+</html>

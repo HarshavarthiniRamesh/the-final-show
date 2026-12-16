@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 24">
+  <!-- The left-hand scroll; the words sit to its right. The rule joins it at 0 12. -->
+  <g fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round">
+    <!-- the main stem rises over and curls down into a spiral -->
+    <path d="M0 12 C12 12 18 12 26 9.2 C34 6.4 40 3.6 48 5 C56 6.4 59.5 12.5 55.5 16 C52 19 46.5 16.5 48 12.6 C49 10.2 52.5 10.4 53 12.6 C53.3 14 52.2 14.8 51.2 14.4"/>
+    <!-- a smaller counter-curl branching off underneath -->
+    <path d="M22 10.6 C27 13 31 19 37.5 19.6 C42.5 20 44.5 16.6 42.4 15 C40.6 13.7 38.2 15 39 16.8"/>
+    <!-- a leaf off the top of the stem -->
+    <path d="M33 6.9 C31.5 3.5 27.5 2.4 24.5 3.4 C27.5 4 30.5 5.6 33 6.9" stroke-width="1.1"/>
+  </g>
+  <!-- a lozenge, then a bead, toward the words -->
+  <path d="M65 9 L68 12 L65 15 L62 12 Z"/>
+  <circle cx="73.5" cy="12" r="1.2"/>
+</svg>

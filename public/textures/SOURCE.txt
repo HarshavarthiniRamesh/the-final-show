@@ -1,0 +1,7 @@
+fibre.jpg is built from a paper scan by ambientCG (https://ambientcg.com), Paper006,
+released under CC0 1.0 (public domain, no attribution required).
+
+It was converted to grey and flattened to mid-grey (128 = no change), keeping only the
+fine fibres and flecks of the card stock, so the ticket CSS can blend it into any card
+colour as the paper underneath the ink.
+grain.png: generated for this project (random noise), no licence needed.

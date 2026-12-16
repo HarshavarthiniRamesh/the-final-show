@@ -1,0 +1,403 @@
+[
+  {
+    "title": "The Great Gatsby",
+    "year": 2013,
+    "director": "Baz Luhrmann",
+    "watched": "2026-01-01",
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 143,
+    "letterboxd": "https://letterboxd.com/film/the-great-gatsby-2013/"
+  },
+  {
+    "title": "It",
+    "year": 2017,
+    "director": "Andy Muschietti",
+    "watched": "2026-01-04",
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Horror"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 135,
+    "letterboxd": "https://letterboxd.com/film/it-2017/"
+  },
+  {
+    "title": "The Housemaid",
+    "year": 2025,
+    "director": "Paul Feig",
+    "watched": "2026-01-10",
+    "genres": [
+      "Thriller",
+      "Mystery"
+    ],
+    "language": "English",
+    "rating": 2.5,
+    "rewatch": false,
+    "runtime": 131,
+    "letterboxd": "https://letterboxd.com/film/the-housemaid-2025/"
+  },
+  {
+    "title": "Parasakthi",
+    "year": 2026,
+    "director": "Sudha Kongara Prasad",
+    "watched": "2026-01-18",
+    "genres": [
+      "Romance",
+      "History",
+      "Drama",
+      "Action"
+    ],
+    "language": "Tamil",
+    "rating": 3.5,
+    "rewatch": false,
+    "runtime": 163,
+    "letterboxd": "https://letterboxd.com/film/parasakthi-2026/"
+  },
+  {
+    "title": "Pride & Prejudice",
+    "year": 2005,
+    "director": "Joe Wright",
+    "watched": "2026-02-09",
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "language": "English",
+    "rating": 4.5,
+    "rewatch": false,
+    "runtime": 128,
+    "letterboxd": "https://letterboxd.com/film/pride-prejudice/"
+  },
+  {
+    "title": "The Lord of the Rings: The Two Towers",
+    "year": 2002,
+    "director": "Peter Jackson",
+    "watched": "2026-02-10",
+    "genres": [
+      "Action",
+      "Fantasy",
+      "Adventure"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 179,
+    "letterboxd": "https://letterboxd.com/film/the-lord-of-the-rings-the-two-towers/"
+  },
+  {
+    "title": "The Devil Wears Prada",
+    "year": 2006,
+    "director": "David Frankel",
+    "watched": "2026-02-10",
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "language": "English",
+    "rating": 5,
+    "rewatch": true,
+    "runtime": 109,
+    "letterboxd": "https://letterboxd.com/film/the-devil-wears-prada/"
+  },
+  {
+    "title": "Hamnet",
+    "year": 2025,
+    "director": "Chloé Zhao",
+    "watched": "2026-03-07",
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 125,
+    "letterboxd": "https://letterboxd.com/film/hamnet/"
+  },
+  {
+    "title": "Jurassic Park",
+    "year": 1993,
+    "director": "Steven Spielberg",
+    "watched": "2026-03-21",
+    "genres": [
+      "Science Fiction",
+      "Adventure"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": true,
+    "runtime": 127,
+    "letterboxd": "https://letterboxd.com/film/jurassic-park/"
+  },
+  {
+    "title": "Project Hail Mary",
+    "year": 2026,
+    "director": "Phil Lord & Christopher Miller",
+    "watched": "2026-03-27",
+    "genres": [
+      "Comedy",
+      "Science Fiction",
+      "Adventure"
+    ],
+    "language": "English",
+    "rating": 4.5,
+    "rewatch": false,
+    "runtime": 156,
+    "letterboxd": "https://letterboxd.com/film/project-hail-mary/"
+  },
+  {
+    "title": "The Drama",
+    "year": 2026,
+    "director": "Kristoffer Borgli",
+    "watched": "2026-04-04",
+    "genres": [
+      "Romance",
+      "Drama",
+      "Comedy"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 105,
+    "letterboxd": "https://letterboxd.com/film/the-drama/"
+  },
+  {
+    "title": "A Man Called Otto",
+    "year": 2022,
+    "director": "Marc Forster",
+    "watched": "2026-04-08",
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "language": "English",
+    "rating": 3,
+    "rewatch": false,
+    "runtime": 126,
+    "letterboxd": "https://letterboxd.com/film/a-man-called-otto/"
+  },
+  {
+    "title": "The Lord of the Rings: The Return of the King",
+    "year": 2003,
+    "director": "Peter Jackson",
+    "watched": "2026-04-25",
+    "genres": [
+      "Action",
+      "Fantasy",
+      "Adventure"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 201,
+    "letterboxd": "https://letterboxd.com/film/the-lord-of-the-rings-the-return-of-the-king/"
+  },
+  {
+    "title": "The Devil Wears Prada 2",
+    "year": 2026,
+    "director": "David Frankel",
+    "watched": "2026-06-04",
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "language": "English",
+    "rating": 2.5,
+    "rewatch": false,
+    "runtime": 119,
+    "letterboxd": "https://letterboxd.com/film/the-devil-wears-prada-2/"
+  },
+  {
+    "title": "Obsession",
+    "year": 2025,
+    "director": "Curry Barker",
+    "watched": "2026-06-08",
+    "genres": [
+      "Thriller",
+      "Horror"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 109,
+    "letterboxd": "https://letterboxd.com/film/obsession-2025/"
+  },
+  {
+    "title": "The Sheep Detectives",
+    "year": 2026,
+    "director": "Kyle Balda",
+    "watched": "2026-06-27",
+    "genres": [
+      "Mystery",
+      "Family",
+      "Comedy"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 109,
+    "letterboxd": "https://letterboxd.com/film/the-sheep-detectives/"
+  },
+  {
+    "title": "Misery",
+    "year": 1990,
+    "director": "Rob Reiner",
+    "watched": "2026-07-18",
+    "genres": [
+      "Drama",
+      "Horror",
+      "Thriller"
+    ],
+    "language": "English",
+    "rating": 5,
+    "rewatch": false,
+    "runtime": 107,
+    "letterboxd": "https://letterboxd.com/film/misery/"
+  },
+  {
+    "title": "Best of the Best",
+    "year": 2026,
+    "director": "Lena Khan",
+    "watched": "2026-09-19",
+    "genres": [
+      "Comedy"
+    ],
+    "language": "English",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 112,
+    "letterboxd": "https://letterboxd.com/film/best-of-the-best-2026/"
+  },
+  {
+    "title": "The Love Hypothesis",
+    "year": 2026,
+    "director": "Claire Scanlon",
+    "watched": "2026-09-28",
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "language": "English",
+    "rating": 2,
+    "rewatch": false,
+    "runtime": 112,
+    "letterboxd": "https://letterboxd.com/film/the-love-hypothesis/"
+  },
+  {
+    "title": "Mandaadi",
+    "year": 2026,
+    "director": "Mathimaran Pugazhendhi",
+    "watched": "2026-10-02",
+    "genres": [
+      "Action",
+      "Drama"
+    ],
+    "language": "Tamil",
+    "rating": 3.5,
+    "rewatch": false,
+    "runtime": 153,
+    "letterboxd": "https://letterboxd.com/film/mandaadi/"
+  },
+  {
+    "title": "Dorothy",
+    "year": 2026,
+    "director": "Karthik Subbaraj",
+    "watched": "2026-10-04",
+    "genres": [
+      "Crime",
+      "Drama",
+      "Romance"
+    ],
+    "language": "Tamil",
+    "rating": 5,
+    "rewatch": false,
+    "runtime": 146,
+    "letterboxd": "https://letterboxd.com/film/dorothy-2026/"
+  },
+  {
+    "title": "Requiem for a Dream",
+    "year": 2000,
+    "director": "Darren Aronofsky",
+    "watched": "2026-10-31",
+    "genres": [
+      "Drama"
+    ],
+    "language": "English",
+    "rating": 3,
+    "rewatch": false,
+    "runtime": 102,
+    "letterboxd": "https://letterboxd.com/film/requiem-for-a-dream/"
+  },
+  {
+    "title": "The Thursday Murder Club",
+    "year": 2025,
+    "director": "Chris Columbus",
+    "watched": "2026-11-26",
+    "genres": [
+      "Crime",
+      "Comedy",
+      "Mystery"
+    ],
+    "language": "English",
+    "rating": 2,
+    "rewatch": false,
+    "runtime": 118,
+    "letterboxd": "https://letterboxd.com/film/the-thursday-murder-club/"
+  },
+  {
+    "title": "Scene",
+    "year": 2026,
+    "director": "Jithu Madhavan",
+    "watched": "2026-11-27",
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Action",
+      "Crime"
+    ],
+    "language": "Tamil",
+    "rating": 4,
+    "rewatch": false,
+    "runtime": 149,
+    "letterboxd": "https://letterboxd.com/film/scene-2026/"
+  },
+  {
+    "title": "You Can See Everything",
+    "year": 2026,
+    "director": "Nathan Fielder & Lance Oppenheim",
+    "watched": "2026-11-28",
+    "genres": [
+      "Documentary"
+    ],
+    "language": "English",
+    "rating": 5,
+    "rewatch": false,
+    "runtime": 175,
+    "letterboxd": "https://letterboxd.com/film/you-can-see-everything/"
+  },
+  {
+    "title": "Knives Out",
+    "year": 2019,
+    "director": "Rian Johnson",
+    "watched": "2026-12-13",
+    "genres": [
+      "Mystery",
+      "Comedy",
+      "Crime"
+    ],
+    "language": "English",
+    "rating": 5,
+    "rewatch": true,
+    "runtime": 131,
+    "letterboxd": "https://letterboxd.com/film/knives-out-2019/"
+  }
+]
