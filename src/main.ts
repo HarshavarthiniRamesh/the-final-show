@@ -167,6 +167,7 @@ function measure() {
     valance.height = valanceRows;
   }
   stageDirty = true;
+  fits.clear();
   fitTitles();
   stickTickets();
   // Where the closing words sit on the page, The End down to the music's credit, and where the
@@ -220,13 +221,30 @@ async function wear() {
 }
 
 /** Every ticket is the same size, so a long title is set smaller until the face holds it. */
+/** Each print's fits, once found, for the width they were found at (measure clears it). */
+const fits = new Map<string, string[]>();
 function fitTitles() {
-  // All set, then all measured, a pass at a time: measured one ticket at a time, each
-  // reading after a writing made the browser lay the whole page out again, thirty times
-  // over, which stalled a change of print for a tenth of a second on a phone.
-  const faces = [...document.querySelectorAll<HTMLElement>(".ticket")].map((t) => ({ t, face: t.querySelector<HTMLElement>(".tc-face")!, fit: 1 }));
+  const tickets = [...document.querySelectorAll<HTMLElement>(".ticket")];
+  // La La Land sets the titles differently; the other prints alike.
+  const key = root.classList.contains("lalaland") ? "lala" : "plain";
+  const known = fits.get(key);
+  if (known) {
+    tickets.forEach((t, i) => t.style.setProperty("--fit", known[i]));
+    return;
+  }
+  // All set, then all measured, a pass at a time (one at a time, each reading after a
+  // writing laid the whole page out again, thirty times over). A title that overflows is
+  // set straight to about the size that fits, worked out from how far over it runs, then
+  // stepped down if it's still over: a step at a time from full size took ten passes, each
+  // a layout of the whole page, and stalled a change of print for a fifth of a second.
+  const faces = tickets.map((t) => ({ t, face: t.querySelector<HTMLElement>(".tc-face")!, film: t.querySelector<HTMLElement>(".tc-film")!, fit: 1 }));
   for (const f of faces) f.t.style.setProperty("--fit", "1");
-  let over = faces;
+  let over = faces.filter((f) => f.face.scrollHeight > f.face.clientHeight + 1);
+  for (const f of over) {
+    const by = f.face.scrollHeight - f.face.clientHeight;
+    f.fit = clamp(Math.floor(((f.film.offsetHeight - by) / f.film.offsetHeight) * 20) / 20, 0.5, 0.95);
+    f.t.style.setProperty("--fit", f.fit.toFixed(2));
+  }
   while (over.length) {
     over = over.filter((f) => f.face.scrollHeight > f.face.clientHeight + 1 && f.fit > 0.5);
     for (const f of over) {
@@ -234,6 +252,7 @@ function fitTitles() {
       f.t.style.setProperty("--fit", f.fit.toFixed(2));
     }
   }
+  fits.set(key, faces.map((f) => f.fit.toFixed(2)));
 }
 
 /** Each ticket pins in the middle of the screen, never up under the logo. */
@@ -577,6 +596,8 @@ window.addEventListener("resize", () => {
 });
 reduced.addEventListener("change", () => requestAnimationFrame(frame));
 document.fonts.ready.then(measure);
+// A print's face may only come in when it's first chosen: its titles are fitted again then.
+document.fonts.addEventListener("loadingdone", () => { fits.clear(); fitTitles(); });
 measure();
 requestAnimationFrame(frame);
 
