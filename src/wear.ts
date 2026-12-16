@@ -56,6 +56,7 @@ export interface Cut {
   cx: number; // the corner notches' centre, px in from the corner across and down
   cy: number;
   notch: number; // their radius, px
+  die: number; // the bites' and scallops' size, as a multiple of the wide ticket's (style.css)
 }
 
 /**
@@ -78,24 +79,24 @@ function drawCut(c: Cut, k: number) {
     g.fill();
   };
   for (const x of [c.cx, c.w - c.cx]) for (const y of [c.cy, c.h - c.cy]) hole(x, y, c.notch * 0.99);
-  const step = 2.44 * cqi;
+  const step = 2.44 * cqi * c.die;
   if (c.h > c.w) {
     // A phone's upright ticket: the stub tears off across it, its ends are top and bottom.
-    hole(0, c.cut * c.h, 1.8 * cqi * 0.99);
-    hole(c.w, c.cut * c.h, 1.8 * cqi * 0.99);
-    for (let x = step / 2; x - 0.77 * cqi < c.w; x += step) {
-      hole(x, 0, 0.77 * cqi * 0.96);
-      hole(x, c.h, 0.77 * cqi * 0.96);
+    hole(0, c.cut * c.h, 1.8 * cqi * c.die * 0.99);
+    hole(c.w, c.cut * c.h, 1.8 * cqi * c.die * 0.99);
+    for (let x = step / 2; x - 0.77 * cqi * c.die < c.w; x += step) {
+      hole(x, 0, 0.77 * cqi * c.die * 0.96);
+      hole(x, c.h, 0.77 * cqi * c.die * 0.96);
     }
     return canvas;
   }
   // The bites where the stub tears off.
-  hole(c.cut * c.w, 0, 1.8 * cqi * 0.99);
-  hole(c.cut * c.w, c.h, 1.8 * cqi * 0.99);
+  hole(c.cut * c.w, 0, 1.8 * cqi * c.die * 0.99);
+  hole(c.cut * c.w, c.h, 1.8 * cqi * c.die * 0.99);
   // The scalloped ends: a bite in the middle of every 2.44cqi down each end.
-  for (let y = step / 2; y - 0.77 * cqi < c.h; y += step) {
-    hole(0, y, 0.77 * cqi * 0.96);
-    hole(c.w, y, 0.77 * cqi * 0.96);
+  for (let y = step / 2; y - 0.77 * cqi * c.die < c.h; y += step) {
+    hole(0, y, 0.77 * cqi * c.die * 0.96);
+    hole(c.w, y, 0.77 * cqi * c.die * 0.96);
   }
   return canvas;
 }
@@ -151,7 +152,7 @@ function canFilter() {
 
 let made: string[] = [];
 
-export const wearKey = (c: Cut) => `${c.w}x${c.h}x${c.cut}`;
+export const wearKey = (c: Cut) => `${c.w}x${c.h}x${c.cut}x${c.die}`;
 
 /** Bakes the wear for each size of ticket; resolves to the pictures, keyed by size. */
 export async function bakeWear(cuts: Cut[], dpr: number) {

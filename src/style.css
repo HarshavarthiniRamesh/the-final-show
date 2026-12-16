@@ -903,31 +903,56 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
 @media (max-width: 640px) {
   .stack { width: min(72vw, 290px, calc((100svh - 150px) / 1.68)); }
   .ticket { aspect-ratio: 1 / 1.68; }
+  /* The die cut and everything drawn to it, the notches, bites, scallops, perforation, the
+     band of card round the frame, the frame's corners and the bursts in them, are the wide
+     ticket's made --k times larger: measured in this narrower card's width they came out
+     half the size, where on the wide ticket a corner notch is about a twelfth of its short
+     side, as it is here. All in step, so the corners stay concentric. (--cy, --notch and
+     --die are written out, not worked out from --k: main.ts reads them for the baked edge.) */
   .ticket.tc {
-    --cut: 71%;
+    --k: 2.2;
+    --die: 2.2;
+    --cut: 68.5%;
     --cx: 0px;
-    --cy: 1.3cqi;
+    --cy: 2.86cqi;
+    --notch: 7.26cqi;
+    --t: 0.3cqi;
     /* Folded short side to short side, which on an upright ticket is across it. */
     --fold: 180deg;
     grid-template-columns: 1fr;
     grid-template-rows: var(--cut) 1fr;
     background:
-      radial-gradient(circle 0.14cqi at 50% var(--cut), rgba(45, 28, 16, 0.5) 85%, transparent) 0 0 / 0.9cqi 100% repeat-x,
+      radial-gradient(circle calc(0.14cqi * var(--k)) at 50% var(--cut), rgba(45, 28, 16, 0.5) 85%, transparent) 0 0 / calc(0.9cqi * var(--k)) 100% repeat-x,
       var(--paper);
     mask:
       radial-gradient(circle var(--notch) at var(--cx) var(--cy), #0000 98%, #000),
       radial-gradient(circle var(--notch) at calc(100% - var(--cx)) var(--cy), #0000 98%, #000),
       radial-gradient(circle var(--notch) at var(--cx) calc(100% - var(--cy)), #0000 98%, #000),
       radial-gradient(circle var(--notch) at calc(100% - var(--cx)) calc(100% - var(--cy)), #0000 98%, #000),
-      radial-gradient(circle 1.8cqi at 0 var(--cut), #0000 98%, #000),
-      radial-gradient(circle 1.8cqi at 100% var(--cut), #0000 98%, #000),
-      radial-gradient(circle 0.77cqi at 50% 0, #0000 96%, #000) 0 0 / 2.44cqi 100% repeat-x,
-      radial-gradient(circle 0.77cqi at 50% 100%, #0000 96%, #000) 0 0 / 2.44cqi 100% repeat-x;
+      radial-gradient(circle calc(1.8cqi * var(--k)) at 0 var(--cut), #0000 98%, #000),
+      radial-gradient(circle calc(1.8cqi * var(--k)) at 100% var(--cut), #0000 98%, #000),
+      radial-gradient(circle calc(0.77cqi * var(--k)) at 50% 0, #0000 96%, #000) 0 0 / calc(2.44cqi * var(--k)) 100% repeat-x,
+      radial-gradient(circle calc(0.77cqi * var(--k)) at 50% 100%, #0000 96%, #000) 0 0 / calc(2.44cqi * var(--k)) 100% repeat-x;
     mask-composite: intersect;
   }
+  /* The frame: the same rounded-in corners on the notches' centres, the bursts in them. */
+  .tc-face::before, .tc-stub::before { --r: calc(5.8cqi * var(--k)); --o: calc(-2.5cqi * var(--k)); inset: calc(1cqi * var(--k)); }
+  .ticket .tc-orn { inset: calc(1cqi * var(--k)); }
+  .tc-orn::before, .tc-orn::after {
+    mask:
+      url("/ornaments/corner.svg") 0 0 / calc(5cqi * var(--k)) calc(5cqi * var(--k)) no-repeat,
+      url("/ornaments/corner-turned.svg") 100% 100% / calc(5cqi * var(--k)) calc(5cqi * var(--k)) no-repeat;
+  }
+  html.lalaland .ticket .tc-orn {
+    --g: calc(0.9cqi * var(--k));
+    --r: calc(5.8cqi * var(--k) + var(--g));
+    --o: calc(-2.5cqi * var(--k) - var(--g));
+    inset: calc(1cqi * var(--k) + var(--g));
+  }
+  html.lalaland .tc-stub { --r: calc(4.8cqi * var(--k)); --o: calc(-1.5cqi * var(--k)); }
   .tc-face {
-    margin: 2.8cqi 1.5cqi 0.9cqi;
-    padding: 6.5cqi 5cqi calc(1.2cqi + var(--t));
+    margin: calc(2.8cqi * var(--k)) calc(1.5cqi * var(--k)) calc(0.9cqi * var(--k));
+    padding: calc(6cqi * var(--k)) 5cqi calc(1.2cqi + var(--t));
     /* The line over the title at the head, the particulars at the foot, and between them,
        spaced evenly as a poster is, the title, then who made it with the stars: a short
        title leaves three even gaps, not one empty band. */
@@ -937,7 +962,7 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   .tc-by { grid-row: 5; }
   .tc-rate { grid-row: 6; }
   .tc-foot { grid-row: 8; }
-  .tc-stub { margin: 0.9cqi 1.5cqi 2.8cqi; padding: calc(1cqi + var(--t)) 4cqi; }
+  .tc-stub { margin: calc(0.9cqi * var(--k)) calc(1.5cqi * var(--k)) calc(2.8cqi * var(--k)); padding: calc(1cqi + var(--t)) 7cqi; }
 
   /* The face: the same lines, set larger. */
   .tc-rule { grid-row: 1; width: 100%; gap: 2cqi; font-size: 3.6cqi; letter-spacing: 0.12em; }
@@ -949,7 +974,7 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   .tc-film {
     max-width: 100%;
     padding: 0;
-    font-size: calc(min(21cqi, 92cqi / var(--word), 320cqi / var(--chars)) * var(--fit, 1));
+    font-size: calc(min(21cqi, 92cqi / var(--word), 300cqi / var(--chars)) * var(--fit, 1));
     line-height: 1.04;
   }
   .tc-yr { display: block; margin-top: 1.6cqi; font-size: calc(4.6cqi * var(--fit, 1)); letter-spacing: 0.2em; }
@@ -986,12 +1011,12 @@ html.lalaland .tc-admit { font-weight: 600; letter-spacing: 0.12em; }
   /* The stub: the date, then the admission, now across, between the film's name and the
      way to its page, then the number. */
   .tc-date, .tc-no { font-size: 3.7cqi; letter-spacing: 0.1em; }
-  .tc-date { padding: 3cqi 0 0; }
-  .tc-no { padding: 0 0 3cqi; }
+  .tc-date { padding: 4cqi 0 0; }
+  .tc-no { padding: 0 0 4cqi; }
   .tc-mid { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 0.8cqi; }
   .tc-mid > p { writing-mode: horizontal-tb; rotate: none; padding: 0; max-width: 100%; }
   .tc-mid > .tc-name { line-height: 1.4; }
-  .tc-name { font-size: 3.4cqi; }
+  .tc-name { font-size: 3.1cqi; }
   .tc-admit { font-size: 9cqi; line-height: 1.1; }
   .tc-mid > .tc-admit { display: block; }
   .tc-admit span { display: inline; }

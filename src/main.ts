@@ -187,6 +187,7 @@ async function wear() {
       cx: (parseFloat(css.getPropertyValue("--cx")) || 0) * cqi,
       cy: (parseFloat(css.getPropertyValue("--cy")) || 0) * cqi,
       notch: parseFloat(css.getPropertyValue("--notch")) * cqi,
+      die: parseFloat(css.getPropertyValue("--die")) || 1,
     };
   });
   // Only when the tickets' size has changed: new pictures repaint every ticket.
