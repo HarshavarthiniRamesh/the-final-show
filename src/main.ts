@@ -623,6 +623,14 @@ reduced.addEventListener("change", () => requestAnimationFrame(frame));
 document.fonts.ready.then(measure);
 // A print's face may only come in when it's first chosen: its titles are fitted again then.
 document.fonts.addEventListener("loadingdone", () => { fits.clear(); fitTitles(); });
+// La La Land's heavier type (Lexend Exa 600) is set nowhere else, so the browser would only
+// fetch it at the moment that print is chosen, and the change stalled the page while it came
+// in and the titles were fitted again. Fetched once the page has settled, it's there already.
+window.addEventListener("load", () => {
+  const fetchLala = () => document.fonts.load('600 16px "Lexend Exa"', "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()&:'").catch(() => {});
+  if ("requestIdleCallback" in window) requestIdleCallback(fetchLala, { timeout: 4000 });
+  else setTimeout(fetchLala, 2000);
+});
 measure();
 requestAnimationFrame(frame);
 
