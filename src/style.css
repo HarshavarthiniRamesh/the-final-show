@@ -1173,41 +1173,37 @@ html:not(.lit) .prints { opacity: 0; pointer-events: none; }
   isolation: isolate;
   transition: color 0.4s ease, text-shadow 0.4s ease;
 }
-/* The print showing stands in a spot: a pool of its own light on the stage under it. */
+/* The print showing has its name up in lights: a row of marquee bulbs beneath it, lit in
+   its own colour. (Spaced to the word's width, so none is cut off at the end.) */
 .prints button::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 56%;
-  width: calc(100% + 30px);
-  height: 34px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--pool) 0%, color-mix(in srgb, var(--pool) 80%, transparent) 55%, transparent 100%);
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 4px;
+  background: radial-gradient(circle, var(--lit) 1.2px, transparent 1.8px) 0 50% / 7px 4px space no-repeat;
+  filter: drop-shadow(0 0 2px var(--bulb-glow, var(--lit)));
   opacity: 0;
-  scale: 0.5 0.8;
   pointer-events: none;
-  transition: opacity 0.45s ease, scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity 0.4s ease;
 }
-.prints button[aria-checked="true"]::before { opacity: 1; scale: 1; }
+.prints button[aria-checked="true"]::before { opacity: 0.9; }
 /* Each name is lit in its own print's light, in the same face: the velvet title's warm
    ivory with its bloom, the silver of the black-and-white print, La La Land's pink neon.
-   The print showing is fully lit, in a spot; the others wait dimmed in their own colour,
-   a preview of what they'd look like on. */
+   The print showing is fully lit, its name up in bulbs; the others wait dimmed in their own
+   colour, a preview of what they'd look like on. */
 .prints [data-print="velvet"] {
   --lit: #f6e8cf;
-  --pool: rgba(255, 186, 120, 0.2);
   --glow: 0 0 1px rgba(255, 236, 205, 0.7), 0 0 12px rgba(255, 196, 150, 0.45);
 }
 .prints [data-print="mono"] {
   --lit: #e9eaec;
-  --pool: rgba(228, 230, 236, 0.17);
   --glow: 0 0 1px rgba(255, 255, 255, 0.8), 0 0 10px rgba(210, 215, 225, 0.4);
 }
 .prints [data-print="lalaland"] {
   --lit: #fff0f8;
-  --pool: rgba(240, 90, 200, 0.24);
+  --bulb-glow: #ff60c8;
   --glow: 0 0 1px #fff, 0 0 3px rgba(255, 170, 225, 1), 0 0 7px rgba(255, 96, 200, 0.95), 0 0 14px rgba(236, 64, 176, 0.8), 0 0 28px rgba(150, 70, 255, 0.6);
 }
 .prints [data-print] { color: color-mix(in srgb, var(--lit) 52%, transparent); }
@@ -1255,25 +1251,23 @@ html:not(.lit) .prints { opacity: 0; pointer-events: none; }
     color: var(--words);
     text-shadow: 0 0 0.6em var(--halo-far);
   }
-  /* The print showing, as the desktop's row of prints marks it, in a spot of its own light:
-     the velvet's warm one, silver, or the neon's pink. */
-  .prints-word { position: relative; isolation: isolate; }
+  /* The print showing, as the desktop's row of prints marks it, by a row of marquee bulbs
+     in its colour: the velvet's warm ivory, silver, or the neon's pink. */
+  .prints-word { position: relative; }
   .prints-word::after {
     content: "";
     position: absolute;
-    z-index: -1;
-    left: 50%;
-    top: 56%;
-    width: calc(100% + 26px);
-    height: 30px;
-    translate: -50% -50%;
-    border-radius: 50%;
-    --pool: rgba(255, 186, 120, 0.2);
-    background: radial-gradient(closest-side, var(--pool) 0%, color-mix(in srgb, var(--pool) 80%, transparent) 55%, transparent 100%);
-    pointer-events: none;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 4px;
+    --bulb: #f6e8cf;
+    background: radial-gradient(circle, var(--bulb) 1.1px, transparent 1.7px) 0 50% / 6px 4px space no-repeat;
+    filter: drop-shadow(0 0 2px var(--bulb));
+    opacity: 0.9;
   }
-  .mono .prints-word::after { --pool: rgba(228, 230, 236, 0.17); }
-  .lalaland .prints-word::after { --pool: rgba(240, 90, 200, 0.24); }
+  .mono .prints-word::after { --bulb: #e9eaec; }
+  .lalaland .prints-word::after { --bulb: #ff8fd0; }
   .prints-toggle svg { width: 10px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.25s ease; }
   .prints.open .prints-toggle svg { rotate: 180deg; }
   .prints-toggle:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; border-radius: 4px; }
